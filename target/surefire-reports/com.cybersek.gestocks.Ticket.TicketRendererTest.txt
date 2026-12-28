@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.cybersek.gestocks.Ticket.TicketRendererTest
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.161 s -- in com.cybersek.gestocks.Ticket.TicketRendererTest

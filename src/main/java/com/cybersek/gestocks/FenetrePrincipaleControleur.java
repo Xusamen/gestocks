@@ -84,7 +84,7 @@ public class FenetrePrincipaleControleur {
 
     @FXML
     void ouvrir_historique_fenetre() {
-
+        Functions.Alerte_avertissement("Le module Historique n'est pas encore disponible dans cette version. Il sera intégré dans la V2.");
     }
 
     @FXML
@@ -92,6 +92,10 @@ public class FenetrePrincipaleControleur {
         highlightButton(Bouton_parametres);
         if (!(conteneur.getChildren().isEmpty())) {
             conteneur.getChildren().clear();
+        }
+        if (!"Administrateur".equalsIgnoreCase(NomUser.getUserFonction())) {
+            Functions.Alerte_erreur("NON AUTORISE ... Prendre attache avec l'administrateur");
+            return;
         }
         Task<TabPane> task = new Task<TabPane>() {
             @SuppressWarnings("unused")
@@ -191,7 +195,7 @@ public class FenetrePrincipaleControleur {
                         StackPane FenetreTableauBord = null;
                         try {
                             // Charger l'interface
-                            FXMLLoader loader = new FXMLLoader(getClass().getResource("FenetreTableauBord.fxml"));
+                            FXMLLoader loader = new FXMLLoader(getClass().getResource("FenetreTableauBordAdmin.fxml"));
                             FenetreTableauBord = loader.load();
                             FenetreTableauBordControleur controleur_tableau = loader.getController();
                         } catch (Exception erreur) {
@@ -224,23 +228,23 @@ public class FenetrePrincipaleControleur {
             @SuppressWarnings("unused")
             @Override
             protected TabPane call() throws Exception {
-                TabPane FenetreGestionProduit = null;
+                TabPane FenetreVenteProduit = null;
                 try {
 
                     FXMLLoader loader = new FXMLLoader(getClass().getResource("FenetreVenteProduit.fxml"));
-                    FenetreGestionProduit = loader.load();
+                    FenetreVenteProduit = loader.load();
                     FenetreVenteProduitControleur controleur_vente = loader.getController();
                 } catch (Exception erreur) {
                     // Gérer l'erreur si nécessaire
                     System.out.println(erreur.getMessage());
                 }
-                return FenetreGestionProduit;
+                return FenetreVenteProduit;
             }
         };
         task.setOnSucceeded(evenement5 -> {
-            TabPane FenetreGestionProduit = task.getValue();
+            TabPane FenetreVenteProduit = task.getValue();
             Platform.runLater(() -> {
-                conteneur.getChildren().add(FenetreGestionProduit);
+                conteneur.getChildren().add(FenetreVenteProduit);
             });
         });
         Thread thread = new Thread(task);

@@ -14,6 +14,10 @@ module com.cybersek.gestocks {
     requires protobuf.java;
     requires info.picocli;
     requires jbcrypt;
+    requires escpos.coffee;
+
     opens com.cybersek.gestocks to javafx.fxml;
+    opens com.cybersek.gestocks.Ticket to javafx.fxml;
     exports com.cybersek.gestocks;
+    exports com.cybersek.gestocks.Ticket;
 }

@@ -7,6 +7,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 
 import com.cybersek.gestocks.App;
 import com.cybersek.gestocks.Functions;
@@ -17,23 +18,32 @@ import javafx.collections.ObservableList;
 
 public class Commande {
 
-    public static long creerVente() {
-        String sql = "INSERT INTO vente (statut) VALUES ('INTERROMPUE')";
+    /**
+     * Crée une vente en état INTERROMPUE en enregistrant l'ID du vendeur connecté.
+     */
+    public static long creerVente(int idVendeur) {
+        String sql = "INSERT INTO vente (id_vendeur, statut) VALUES (?, 'INTERROMPUE')";
 
         try (Connection conn = DriverManager.getConnection(App.url, App.utilisateur, App.motDePasse);
                 PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            if (idVendeur > 0) {
+                pstmt.setInt(1, idVendeur);
+            } else {
+                pstmt.setNull(1, Types.INTEGER);
+            }
 
             pstmt.executeUpdate();
 
             try (ResultSet rs = pstmt.getGeneratedKeys()) {
                 if (rs.next()) {
                     long idVente = rs.getLong(1);
-                    System.out.println("Vente initialisée en état INTERROMPUE, ID : " + idVente);
+                    System.out.println(
+                            "Vente initialisée en état INTERROMPUE, ID : " + idVente + ", vendeur : " + idVendeur);
                     return idVente;
-                } else {
-                    System.err.println("Échec de la création de la vente : aucun ID généré.");
-                    return -1;
                 }
+                System.err.println("Échec de la création de la vente : aucun ID généré.");
+                return -1;
             }
         } catch (SQLException e) {
             System.err.println("Erreur SQL lors de la création de la vente : " + e.getMessage());
@@ -44,15 +54,21 @@ public class Commande {
 
     public static boolean ajouterProduitCommande(long idVente, long idProduit, int quantiteDemandee,
             BigDecimal prixUnitaire) {
-        // Requête pour trouver le stock non périmé le plus ancien (FIFO)
-        String sqlSelectStock = "SELECT id, quantite_restante FROM stocks " +
-                "WHERE id_produit = ? AND quantite_restante > 0 AND date_peremp >= CURDATE() " +
-                "ORDER BY date_appro ASC, date_peremp ASC LIMIT 1";
+        String sqlSelectStock = "SELECT id, quantite_restante FROM stocks "
+                + "WHERE id_produit = ? AND quantite_restante > 0 AND date_peremp >= CURDATE() "
+                + "AND COALESCE(etat, 'OK') <> 'EXP' "
+                + "ORDER BY date_appro ASC, date_peremp ASC LIMIT 1 FOR UPDATE";
         String sqlUpdateStock = "UPDATE stocks SET quantite_restante = ? WHERE id = ?";
-
-        // Insertion avec l'id_stock_prov source
-        String sqlCommande = "INSERT INTO commande (id_vente, id_produit, id_stock_prov, quantite_produit, prix_unitaire, cout_total) VALUES (?, ?, ?, ?, ?, ?)";
-        String sqlUpdateVente = "UPDATE vente SET montant_total = (SELECT COALESCE(SUM(cout_total), 0) FROM commande WHERE id_vente = ?) WHERE id = ?";
+        String sqlGetStockTotal = "SELECT COALESCE(SUM(quantite_restante), 0) AS total FROM stocks "
+                + "WHERE id_produit = ? AND quantite_restante > 0 AND date_peremp >= CURDATE() "
+                + "AND COALESCE(etat, 'OK') <> 'EXP'";
+        String sqlCommande = "INSERT INTO commande (id_vente, id_produit, id_stock_prov, quantite_produit, prix_unitaire, cout_total) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
+        String sqlUpdateVente = "UPDATE vente SET montant_total = "
+                + "(SELECT COALESCE(SUM(cout_total), 0) FROM commande WHERE id_vente = ?) WHERE id = ?";
+        String sqlHistorique = "INSERT INTO historique_mouvement_stock "
+                + "(id_produit, id_stock, type_mouvement, quantite, stock_avant, stock_apres, motif) "
+                + "VALUES (?, ?, 'SORTIE', ?, ?, ?, ?)";
 
         try (Connection conn = DriverManager.getConnection(App.url, App.utilisateur, App.motDePasse)) {
             conn.setAutoCommit(false);
@@ -61,7 +77,7 @@ public class Commande {
                 long idStockSource = -1;
                 int qteRestanteLot = 0;
 
-                // ÉTAPE 1 : Trouver le lot source valide (FIFO + non périmé)
+                // ÉTAPE 1 : Trouver le lot source valide (FIFO + non périmé + non EXP)
                 try (PreparedStatement pstmtSel = conn.prepareStatement(sqlSelectStock)) {
                     pstmtSel.setLong(1, idProduit);
                     try (ResultSet rs = pstmtSel.executeQuery()) {
@@ -74,9 +90,21 @@ public class Commande {
 
                 if (idStockSource == -1 || qteRestanteLot < quantiteDemandee) {
                     conn.rollback();
-                    System.err.println("Stock insuffisant ou produit périmé pour le produit ID " + idProduit);
+                    System.err.println(
+                            "Stock insuffisant, lot en statut EXP ou produit périmé pour le produit ID " + idProduit);
                     Functions.Alerte_erreur("Stocks Insuffisant");
                     return false;
+                }
+
+                // Récupérer le stock vendable global avant la sortie pour l'historique
+                int stockAvant = 0;
+                try (PreparedStatement pstmtAvant = conn.prepareStatement(sqlGetStockTotal)) {
+                    pstmtAvant.setLong(1, idProduit);
+                    try (ResultSet rs = pstmtAvant.executeQuery()) {
+                        if (rs.next()) {
+                            stockAvant = rs.getInt("total");
+                        }
+                    }
                 }
 
                 // ÉTAPE 2 : Décrémenter ce stock précis
@@ -87,19 +115,32 @@ public class Commande {
                     pstmtUp.executeUpdate();
                 }
 
-                // ÉTAPE 3 : Insérer la commande en enregistrant le lot source (`idStockSource`)
-                BigDecimal coutTotal = new BigDecimal(quantiteDemandee).multiply(prixUnitaire);
+                // ÉTAPE 3 : Insérer la commande
+                BigDecimal coutTotal = BigDecimal.valueOf(quantiteDemandee).multiply(prixUnitaire);
                 try (PreparedStatement pstmtCmd = conn.prepareStatement(sqlCommande)) {
                     pstmtCmd.setLong(1, idVente);
                     pstmtCmd.setLong(2, idProduit);
-                    pstmtCmd.setLong(3, idStockSource); // <-- On mémorise le lot d'origine !
+                    pstmtCmd.setLong(3, idStockSource);
                     pstmtCmd.setInt(4, quantiteDemandee);
                     pstmtCmd.setBigDecimal(5, prixUnitaire);
                     pstmtCmd.setBigDecimal(6, coutTotal);
                     pstmtCmd.executeUpdate();
                 }
 
-                // ÉTAPE 4 : Mettre à jour le montant total de la vente
+                int stockApres = stockAvant - quantiteDemandee;
+
+                // ÉTAPE 4 : Enregistrer le mouvement de SORTIE dans l'historique
+                try (PreparedStatement pstmtHisto = conn.prepareStatement(sqlHistorique)) {
+                    pstmtHisto.setLong(1, idProduit);
+                    pstmtHisto.setLong(2, idStockSource);
+                    pstmtHisto.setInt(3, quantiteDemandee);
+                    pstmtHisto.setInt(4, stockAvant);
+                    pstmtHisto.setInt(5, stockApres);
+                    pstmtHisto.setString(6, "Vente (Panier) - Vente #" + idVente);
+                    pstmtHisto.executeUpdate();
+                }
+
+                // ÉTAPE 5 : Mettre à jour le montant total de la vente
                 try (PreparedStatement pstmtUpVente = conn.prepareStatement(sqlUpdateVente)) {
                     pstmtUpVente.setLong(1, idVente);
                     pstmtUpVente.setLong(2, idVente);
@@ -125,12 +166,10 @@ public class Commande {
     public static ObservableList<CommandeDetails> listerCommandesParVente(long idVente) {
         ObservableList<CommandeDetails> listeCommandes = FXCollections.observableArrayList();
 
-        // Requête avec jointure pour récupérer le libellé du produit
         String query = "SELECT c.id, c.id_produit, p.libelle_produit, c.quantite_produit, c.prix_unitaire, c.cout_total "
-                +
-                "FROM commande c " +
-                "JOIN produit p ON c.id_produit = p.id_produit " +
-                "WHERE c.id_vente = ?";
+                + "FROM commande c "
+                + "JOIN produit p ON c.id_produit = p.id_produit "
+                + "WHERE c.id_vente = ?";
 
         try (Connection conn = DriverManager.getConnection(App.url, App.utilisateur, App.motDePasse);
                 PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -146,7 +185,6 @@ public class Commande {
                     BigDecimal prixUnitaire = rs.getBigDecimal("prix_unitaire");
                     BigDecimal coutTotal = rs.getBigDecimal("cout_total");
 
-                    // Création de l'objet et ajout à la liste
                     CommandeDetails ligne = new CommandeDetails(
                             idCommande, idProduit, libelleProduit, quantite, prixUnitaire, coutTotal);
                     listeCommandes.add(ligne);
@@ -163,32 +201,57 @@ public class Commande {
     }
 
     public static boolean annulerVenteEntiere(long idVente) {
-        String sqlGetCommandes = "SELECT id_stock_prov, quantite_produit FROM commande WHERE id_vente = ?";
+        String sqlGetCommandes = "SELECT c.id_produit, c.id_stock_prov, c.quantite_produit FROM commande c WHERE c.id_vente = ?";
         String sqlUpdateVente = "UPDATE vente SET statut = 'ANNULEE', montant_total = 0.00 WHERE id = ?";
         String sqlRestaurerStock = "UPDATE stocks SET quantite_restante = LEAST(quantite_appro, quantite_restante + ?) WHERE id = ?";
+        String sqlGetStockTotal = "SELECT COALESCE(SUM(quantite_restante), 0) AS total FROM stocks WHERE id_produit = ?";
+        String sqlHistorique = "INSERT INTO historique_mouvement_stock (id_produit, id_stock, type_mouvement, quantite, stock_avant, stock_apres, motif) "
+                + "VALUES (?, ?, 'ENTREE', ?, ?, ?, ?)";
 
         try (Connection conn = DriverManager.getConnection(App.url, App.utilisateur, App.motDePasse)) {
             conn.setAutoCommit(false);
 
             try {
-                // ÉTAPE 1 : Restituer chaque quantité dans son lot d'origine (id_stock_prov)
                 try (PreparedStatement pstmtGetCmds = conn.prepareStatement(sqlGetCommandes);
-                        PreparedStatement pstmtStock = conn.prepareStatement(sqlRestaurerStock)) {
+                        PreparedStatement pstmtStock = conn.prepareStatement(sqlRestaurerStock);
+                        PreparedStatement pstmtAvant = conn.prepareStatement(sqlGetStockTotal);
+                        PreparedStatement pstmtHisto = conn.prepareStatement(sqlHistorique)) {
 
                     pstmtGetCmds.setLong(1, idVente);
                     try (ResultSet rs = pstmtGetCmds.executeQuery()) {
                         while (rs.next()) {
+                            long idProduit = rs.getLong("id_produit");
                             long idStockProv = rs.getLong("id_stock_prov");
                             int quantite = rs.getInt("quantite_produit");
 
+                            // Récupérer le stock avant restauration
+                            int stockAvant = 0;
+                            pstmtAvant.setLong(1, idProduit);
+                            try (ResultSet rsStock = pstmtAvant.executeQuery()) {
+                                if (rsStock.next()) {
+                                    stockAvant = rsStock.getInt("total");
+                                }
+                            }
+
+                            // Restaurer le stock
                             pstmtStock.setInt(1, quantite);
                             pstmtStock.setLong(2, idStockProv);
                             pstmtStock.executeUpdate();
+
+                            int stockApres = stockAvant + quantite;
+
+                            // Tracer le mouvement d'ENTREE (annulation)
+                            pstmtHisto.setLong(1, idProduit);
+                            pstmtHisto.setLong(2, idStockProv);
+                            pstmtHisto.setInt(3, quantite);
+                            pstmtHisto.setInt(4, stockAvant);
+                            pstmtHisto.setInt(5, stockApres);
+                            pstmtHisto.setString(6, "Annulation vente entière #" + idVente);
+                            pstmtHisto.executeUpdate();
                         }
                     }
                 }
 
-                // ÉTAPE 2 : Mettre à jour le statut de la vente à 'ANNULEE'
                 int lignesAffectees = 0;
                 try (PreparedStatement pstmtVente = conn.prepareStatement(sqlUpdateVente)) {
                     pstmtVente.setLong(1, idVente);
@@ -219,29 +282,28 @@ public class Commande {
     }
 
     public static boolean retirerProduitCommande(long idCommande) {
-        // On récupère directement l'id_stock_prov et la quantité depuis la ligne de
-        // commande
-        String sqlGetInfos = "SELECT id_vente, id_stock_prov, quantite_produit FROM commande WHERE id = ?";
+        String sqlGetInfos = "SELECT c.id_vente, c.id_produit, c.id_stock_prov, c.quantite_produit FROM commande c WHERE c.id = ?";
         String sqlDelete = "DELETE FROM commande WHERE id = ?";
         String sqlUpdateVente = "UPDATE vente SET montant_total = (SELECT COALESCE(SUM(cout_total), 0) FROM commande WHERE id_vente = ?) WHERE id = ?";
-
-        // Restituer dans le lot d'origine en s'assurant qu'on ne dépasse pas la
-        // quantité initiale (quantite_appro)
         String sqlRestaurerStock = "UPDATE stocks SET quantite_restante = LEAST(quantite_appro, quantite_restante + ?) WHERE id = ?";
+        String sqlGetStockTotal = "SELECT COALESCE(SUM(quantite_restante), 0) AS total FROM stocks WHERE id_produit = ?";
+        String sqlHistorique = "INSERT INTO historique_mouvement_stock (id_produit, id_stock, type_mouvement, quantite, stock_avant, stock_apres, motif) "
+                + "VALUES (?, ?, 'ENTREE', ?, ?, ?, ?)";
 
         try (Connection conn = DriverManager.getConnection(App.url, App.utilisateur, App.motDePasse)) {
             conn.setAutoCommit(false);
             long idVente = -1;
+            long idProduit = -1;
             long idStock = -1;
             int quantiteARestituer = 0;
 
             try {
-                // ÉTAPE 1 : Récupérer les infos de la ligne de commande
                 try (PreparedStatement pstmtGet = conn.prepareStatement(sqlGetInfos)) {
                     pstmtGet.setLong(1, idCommande);
                     try (ResultSet rs = pstmtGet.executeQuery()) {
                         if (rs.next()) {
                             idVente = rs.getLong("id_vente");
+                            idProduit = rs.getLong("id_produit");
                             idStock = rs.getLong("id_stock_prov");
                             quantiteARestituer = rs.getInt("quantite_produit");
                         } else {
@@ -251,20 +313,44 @@ public class Commande {
                     }
                 }
 
-                // ÉTAPE 2 : Remettre exactement la quantité dans le lot d'origine
+                // Récupérer le stock avant
+                int stockAvant = 0;
+                try (PreparedStatement pstmtAvant = conn.prepareStatement(sqlGetStockTotal)) {
+                    pstmtAvant.setLong(1, idProduit);
+                    try (ResultSet rs = pstmtAvant.executeQuery()) {
+                        if (rs.next()) {
+                            stockAvant = rs.getInt("total");
+                        }
+                    }
+                }
+
+                // Remettre dans le lot d'origine
                 try (PreparedStatement pstmtStock = conn.prepareStatement(sqlRestaurerStock)) {
                     pstmtStock.setInt(1, quantiteARestituer);
                     pstmtStock.setLong(2, idStock);
                     pstmtStock.executeUpdate();
                 }
 
-                // ÉTAPE 3 : Supprimer la ligne de commande
+                int stockApres = stockAvant + quantiteARestituer;
+
+                // Tracer l'ENTREE (retrait d'un article du panier)
+                try (PreparedStatement pstmtHisto = conn.prepareStatement(sqlHistorique)) {
+                    pstmtHisto.setLong(1, idProduit);
+                    pstmtHisto.setLong(2, idStock);
+                    pstmtHisto.setInt(3, quantiteARestituer);
+                    pstmtHisto.setInt(4, stockAvant);
+                    pstmtHisto.setInt(5, stockApres);
+                    pstmtHisto.setString(6, "Retrait article du panier (Ligne #" + idCommande + ")");
+                    pstmtHisto.executeUpdate();
+                }
+
+                // Supprimer la ligne de commande
                 try (PreparedStatement pstmtDelete = conn.prepareStatement(sqlDelete)) {
                     pstmtDelete.setLong(1, idCommande);
                     pstmtDelete.executeUpdate();
                 }
 
-                // ÉTAPE 4 : Mettre à jour le montant total de la vente
+                // Mettre à jour le montant total
                 try (PreparedStatement pstmtUpdate = conn.prepareStatement(sqlUpdateVente)) {
                     pstmtUpdate.setLong(1, idVente);
                     pstmtUpdate.setLong(2, idVente);
@@ -289,8 +375,6 @@ public class Commande {
     }
 
     public static boolean ValiderCommandeVente(long idVente) {
-        // On vérifie que la vente est bien 'INTERROMPUE' et qu'elle possède un montant
-        // total > 0
         String sqlCheck = "SELECT statut, montant_total FROM vente WHERE id = ?";
         String sqlUpdate = "UPDATE vente SET statut = 'EN_ATTENTE' WHERE id = ?";
 
@@ -298,7 +382,6 @@ public class Commande {
             conn.setAutoCommit(false);
 
             try {
-                // ÉTAPE 1 : Vérification de l'état actuel de la vente
                 try (PreparedStatement pstmtCheck = conn.prepareStatement(sqlCheck)) {
                     pstmtCheck.setLong(1, idVente);
                     try (ResultSet rs = pstmtCheck.executeQuery()) {
@@ -313,8 +396,7 @@ public class Commande {
                             }
 
                             if (montantTotal.compareTo(BigDecimal.ZERO) <= 0) {
-                                System.err.println(
-                                        "Impossible de valider : le panier est vide (montant total égal à 0).");
+                                System.err.println("Impossible de valider : le panier est vide.");
                                 conn.rollback();
                                 return false;
                             }
@@ -326,7 +408,6 @@ public class Commande {
                     }
                 }
 
-                // ÉTAPE 2 : Passage du statut à 'EN_ATTENTE'
                 try (PreparedStatement pstmtUpdate = conn.prepareStatement(sqlUpdate)) {
                     pstmtUpdate.setLong(1, idVente);
                     pstmtUpdate.executeUpdate();
@@ -356,23 +437,18 @@ public class Commande {
                 ") WHERE id = ?";
 
         String sqlGetMontant = "SELECT montant_total FROM vente WHERE id = ?";
-
         BigDecimal montantTotal = BigDecimal.ZERO;
 
         try (Connection conn = DriverManager.getConnection(App.url, App.utilisateur, App.motDePasse)) {
-
-            // Désactiver l'auto-commit pour la transaction
             conn.setAutoCommit(false);
 
             try {
-                // Étape 1 : Mettre à jour le montant total dans la table vente
                 try (PreparedStatement pstmtUpdate = conn.prepareStatement(sqlCalculEtUpdate)) {
                     pstmtUpdate.setLong(1, idVente);
                     pstmtUpdate.setLong(2, idVente);
                     pstmtUpdate.executeUpdate();
                 }
 
-                // Étape 2 : Récupérer la valeur mise à jour pour la retourner
                 try (PreparedStatement pstmtGet = conn.prepareStatement(sqlGetMontant)) {
                     pstmtGet.setLong(1, idVente);
                     try (ResultSet rs = pstmtGet.executeQuery()) {
@@ -385,10 +461,7 @@ public class Commande {
                     }
                 }
 
-                // Valider la transaction
                 conn.commit();
-                System.out.println(
-                        "Montant total de la vente #" + idVente + " recalculé avec succès : " + montantTotal + " CFA");
                 return montantTotal;
 
             } catch (SQLException e) {

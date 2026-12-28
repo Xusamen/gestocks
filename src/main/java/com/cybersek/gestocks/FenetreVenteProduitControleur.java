@@ -1,25 +1,34 @@
 package com.cybersek.gestocks;
 
+import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.util.ResourceBundle;
+import java.util.List;
 
 import com.cybersek.gestocks.StructureDonnee.CommandeDetails;
+import com.cybersek.gestocks.StructureDonnee.EncaissementAnnuel;
+import com.cybersek.gestocks.StructureDonnee.EtatStockAnnuel;
 import com.cybersek.gestocks.StructureDonnee.InfoEncaissement;
+import com.cybersek.gestocks.StructureDonnee.InfoPDFBilanJournalier;
 import com.cybersek.gestocks.StructureDonnee.InventaireStocks;
-import com.cybersek.gestocks.StructureDonnee.SessionVente;
+import com.cybersek.gestocks.StructureDonnee.PerformanceVendeurAnnuelle;
+import com.cybersek.gestocks.StructureDonnee.SyntheseAnnuelle;
 import com.cybersek.gestocks.StructureDonnee.TableauBilanAnnuel;
 import com.cybersek.gestocks.StructureDonnee.TableauBilanJournalier;
 import com.cybersek.gestocks.StructureDonnee.TableauBilanMensuel;
+import com.cybersek.gestocks.StructureDonnee.VenteMensuelleAnnuelle;
 import com.cybersek.gestocks.ModuleStocks.Inventaire;
 import com.cybersek.gestocks.ModuleVente.BilanVente;
 import com.cybersek.gestocks.ModuleVente.Commande;
 import com.cybersek.gestocks.ModuleVente.Encaissement;
-import com.cybersek.gestocks.ModuleVente.Session;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.beans.property.SimpleLongProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -30,7 +39,9 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -46,6 +57,12 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Callback;
 import javafx.util.Duration;
+
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
+
+import com.cybersek.gestocks.StructureDonnee.BilanAnnuelComplet;
 
 public class FenetreVenteProduitControleur {
 
@@ -64,12 +81,6 @@ public class FenetreVenteProduitControleur {
 
     @FXML
     private Text label_montant_total;
-
-    @FXML
-    private Button bouton_session_vente;
-
-    @FXML
-    private Text label_session_vente;
 
     @FXML
     private TableColumn<InventaireStocks, Void> colonne_actions;
@@ -148,13 +159,103 @@ public class FenetreVenteProduitControleur {
     private TableColumn<TableauBilanMensuel, Void> colonne_actions_bilan_mensuel;
 
     @FXML
-    private TableView<TableauBilanAnnuel> tableau_bilan_annuel;
+    private Button btn_actualiser;
+
     @FXML
-    private TableColumn<TableauBilanAnnuel, Integer> colonne_annee_bilan_annuel;
+    private Button btn_imprimer_pdf;
+
     @FXML
-    private TableColumn<TableauBilanAnnuel, BigDecimal> colonne_ca_bilan_annuel;
+    private CheckBox chk_encaissements;
+
     @FXML
-    private TableColumn<TableauBilanAnnuel, Void> colonne_actions_bilan_annuel;
+    private CheckBox chk_etat_stocks;
+
+    @FXML
+    private CheckBox chk_evolution_mensuelle;
+
+    @FXML
+    private CheckBox chk_performance_vendeurs;
+
+    @FXML
+    private CheckBox chk_synthese;
+
+    @FXML
+    private ChoiceBox<Integer> choice_annee;
+
+    @FXML
+    private TableColumn<EncaissementAnnuel, BigDecimal> col_enc_ca;
+
+    @FXML
+    private TableColumn<EncaissementAnnuel, String> col_enc_mode;
+
+    @FXML
+    private TableColumn<EncaissementAnnuel, Long> col_enc_nb;
+
+    @FXML
+    private TableColumn<VenteMensuelleAnnuelle, String> col_mois;
+
+    @FXML
+    private TableColumn<VenteMensuelleAnnuelle, BigDecimal> col_mois_ca;
+
+    @FXML
+    private TableColumn<VenteMensuelleAnnuelle, BigDecimal> col_mois_camv;
+
+    @FXML
+    private TableColumn<VenteMensuelleAnnuelle, BigDecimal> col_mois_marge;
+
+    @FXML
+    private TableColumn<VenteMensuelleAnnuelle, Long> col_mois_tickets;
+
+    @FXML
+    private TableColumn<EtatStockAnnuel, BigDecimal> col_stock_achat;
+
+    @FXML
+    private TableColumn<EtatStockAnnuel, String> col_stock_etat;
+
+    @FXML
+    private TableColumn<EtatStockAnnuel, Long> col_stock_lots;
+
+    @FXML
+    private TableColumn<EtatStockAnnuel, Long> col_stock_unites;
+
+    @FXML
+    private TableColumn<EtatStockAnnuel, BigDecimal> col_stock_vente;
+
+    @FXML
+    private TableColumn<PerformanceVendeurAnnuelle, BigDecimal> col_vend_ca;
+
+    @FXML
+    private TableColumn<PerformanceVendeurAnnuelle, String> col_vend_identifiant;
+
+    @FXML
+    private TableColumn<PerformanceVendeurAnnuelle, String> col_vend_nom;
+
+    @FXML
+    private TableColumn<PerformanceVendeurAnnuelle, Long> col_vend_tickets;
+
+    @FXML
+    private TableView<EncaissementAnnuel> table_encaissements;
+
+    @FXML
+    private TableView<VenteMensuelleAnnuelle> table_mensuel;
+
+    @FXML
+    private TableView<EtatStockAnnuel> table_stocks;
+
+    @FXML
+    private TableView<PerformanceVendeurAnnuelle> table_vendeurs;
+
+    @FXML
+    private Text txt_ca_net;
+
+    @FXML
+    private Text txt_marge_brute;
+
+    @FXML
+    private Text txt_nb_tickets;
+
+    @FXML
+    private Text txt_panier_moyen;
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////
     private ObservableList<InventaireStocks> listeStockComplet = FXCollections.observableArrayList();
@@ -164,8 +265,9 @@ public class FenetreVenteProduitControleur {
     private ObservableList<InfoEncaissement> listeEncaissement = FXCollections.observableArrayList();
     private ObservableList<InfoEncaissement> ReloadlisteEncaissement = FXCollections.observableArrayList();
 
-    // Objet représentant la session active ou courante gérée à l'écran
-    private SessionVente sessionCourante;
+    private BilanAnnuelComplet bilanAnnuelCourant;
+    private boolean initialisationAnneeEnCours = false;
+    private final DecimalFormat fmtFcfa = creerFormatFcfa();
 
     @FXML
     public void initialize() {
@@ -174,6 +276,7 @@ public class FenetreVenteProduitControleur {
         action_bouton_commande_produit();
         action_bouton_encaissement_vente();
         action_bouton_bilan_journalier();
+        action_bouton_bilan_mensuel();
         InitTableauStock();
         InitTableauCommande();
         InitTableauEncaissement();
@@ -181,7 +284,6 @@ public class FenetreVenteProduitControleur {
         InitTableauBilanMensuel();
         InitTableauBilanAnnuel();
         configurerRechercheDynamique();
-        InitSession();
 
         // --- Rafraîchissement automatique de l'encaissement toutes les 15 secondes ---
         Timeline timelineEncaissement = new Timeline(new KeyFrame(Duration.seconds(15), event -> {
@@ -283,16 +385,73 @@ public class FenetreVenteProduitControleur {
 
     }
 
+    @SuppressWarnings("unchecked")
     public void InitTableauBilanAnnuel() {
-        colonne_annee_bilan_annuel.setCellValueFactory(new PropertyValueFactory<>("annee"));
-        colonne_ca_bilan_annuel.setCellValueFactory(new PropertyValueFactory<>("chiffreAffaires"));
-        tableau_bilan_annuel.setItems(BilanVente.listerBilanAnnuel());
-        // Charger le bilan mensuel de l'année sélectionnée par défaut
-        if (choicebox_annee_bilan_mensuel.getValue() != null) {
-            tableau_bilan_mensuel.setItems(BilanVente.listerBilanMensuel(choicebox_annee_bilan_mensuel.getValue()));
-        }
+        ChoiceBox<Integer> cbAnnee = (ChoiceBox<Integer>) choice_annee;
 
+        ((TableColumn<EncaissementAnnuel, String>) col_enc_mode)
+                .setCellValueFactory(c -> new SimpleStringProperty(c.getValue().modeEncaissement()));
+        ((TableColumn<EncaissementAnnuel, Long>) col_enc_nb)
+                .setCellValueFactory(c -> new SimpleLongProperty(c.getValue().nbVentes()).asObject());
+        ((TableColumn<EncaissementAnnuel, BigDecimal>) col_enc_ca)
+                .setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().caNet()));
+
+        ((TableColumn<VenteMensuelleAnnuelle, String>) col_mois)
+                .setCellValueFactory(c -> new SimpleStringProperty(c.getValue().mois()));
+        ((TableColumn<VenteMensuelleAnnuelle, Long>) col_mois_tickets)
+                .setCellValueFactory(c -> new SimpleLongProperty(c.getValue().nbTickets()).asObject());
+        ((TableColumn<VenteMensuelleAnnuelle, BigDecimal>) col_mois_ca)
+                .setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().caNet()));
+        ((TableColumn<VenteMensuelleAnnuelle, BigDecimal>) col_mois_camv)
+                .setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().camvEstime()));
+        ((TableColumn<VenteMensuelleAnnuelle, BigDecimal>) col_mois_marge)
+                .setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().margeBruteEstimee()));
+
+        ((TableColumn<PerformanceVendeurAnnuelle, String>) col_vend_identifiant)
+                .setCellValueFactory(c -> new SimpleStringProperty(c.getValue().identifiant()));
+        ((TableColumn<PerformanceVendeurAnnuelle, String>) col_vend_nom)
+                .setCellValueFactory(c -> new SimpleStringProperty(c.getValue().nomComplet()));
+        ((TableColumn<PerformanceVendeurAnnuelle, Long>) col_vend_tickets)
+                .setCellValueFactory(c -> new SimpleLongProperty(c.getValue().nbTickets()).asObject());
+        ((TableColumn<PerformanceVendeurAnnuelle, BigDecimal>) col_vend_ca)
+                .setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().caNet()));
+
+        ((TableColumn<EtatStockAnnuel, String>) col_stock_etat)
+                .setCellValueFactory(c -> new SimpleStringProperty(c.getValue().etat()));
+        ((TableColumn<EtatStockAnnuel, Long>) col_stock_lots)
+                .setCellValueFactory(c -> new SimpleLongProperty(c.getValue().nbLots()).asObject());
+        ((TableColumn<EtatStockAnnuel, Long>) col_stock_unites)
+                .setCellValueFactory(c -> new SimpleLongProperty(c.getValue().unitesRestantes()).asObject());
+        ((TableColumn<EtatStockAnnuel, BigDecimal>) col_stock_achat)
+                .setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().valeurStockAchat()));
+        ((TableColumn<EtatStockAnnuel, BigDecimal>) col_stock_vente)
+                .setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().valeurStockVente()));
+
+        List<Integer> annees = chargerAnneesDisponibles();
+        initialisationAnneeEnCours = true;
+        cbAnnee.getItems().setAll(annees);
+        int anneeDefaut = annees.isEmpty() ? LocalDate.now().getYear() : annees.get(0);
+        cbAnnee.setValue(anneeDefaut);
+        initialisationAnneeEnCours = false;
+
+        cbAnnee.getSelectionModel().selectedItemProperty().removeListener(anneeSelectionListener);
+        cbAnnee.getSelectionModel().selectedItemProperty().addListener(anneeSelectionListener);
+
+        chargerBilanAnnuelComplet(anneeDefaut);
+
+        // Conserve le chargement initial du bilan mensuel si l'année est déjà
+        // sélectionnée
+        if (choicebox_annee_bilan_mensuel != null && choicebox_annee_bilan_mensuel.getValue() != null) {
+            tableau_bilan_mensuel.setItems(
+                    BilanVente.listerBilanMensuel(choicebox_annee_bilan_mensuel.getValue()));
+        }
     }
+
+    private final javafx.beans.value.ChangeListener<Integer> anneeSelectionListener = (obs, oldVal, newVal) -> {
+        if (!initialisationAnneeEnCours && newVal != null) {
+            chargerBilanAnnuelComplet(newVal);
+        }
+    };
 
     private void configurerRechercheDynamique() {
         // Écoute les changements de texte dans le TextField en temps réel
@@ -303,31 +462,6 @@ public class FenetreVenteProduitControleur {
                 tableau_bilan_mensuel.setItems(BilanVente.listerBilanMensuel(newVal));
             }
         });
-    }
-
-    public void InitSession() {
-        // 1. Récupérer la session en cours (IN_PROGRESS) ou la prochaine session
-        // (UNUSED)
-        sessionCourante = Session.recupererSessionActuelleOuSuivante();
-
-        if (sessionCourante != null) {
-            if ("IN_PROGRESS".equals(sessionCourante.getEtat())) {
-                // Cas : Une session est active
-                label_session_vente.setText("En Cours : " + sessionCourante.getDescriptionSession());
-                bouton_session_vente.setText("Arrêter Session");
-                bouton_session_vente.setDisable(false);
-            } else if ("UNUSED".equals(sessionCourante.getEtat())) {
-                // Cas : Session prête à être lancée
-                label_session_vente.setText(sessionCourante.getDescriptionSession());
-                bouton_session_vente.setText("Lancer Session");
-                bouton_session_vente.setDisable(false);
-            }
-        } else {
-            // Cas : Aucune session disponible (ex: fin de journée ou oubli de génération)
-            label_session_vente.setText("Aucune session disponible pour le moment.");
-            bouton_session_vente.setText("Lancer Session");
-            bouton_session_vente.setDisable(true);
-        }
     }
 
     @FXML
@@ -352,43 +486,6 @@ public class FenetreVenteProduitControleur {
             Functions.Alerte_erreur("Commande" + ID_VENTE + " non validé");
         }
         initialize();
-    }
-
-    @FXML
-    void GestionSession(ActionEvent event) {
-        if (sessionCourante == null)
-            return;
-
-        String etatActuel = sessionCourante.getEtat();
-
-        if ("UNUSED".equals(etatActuel)) {
-            // ACTION : Lancer la session
-            // TODO : Récupérer l'ID de l'utilisateur connecte (ex:
-            // App.utilisateurConnecteId)
-            int userId = NomUser.getIdUtilisateur();
-            boolean success = Session.changerEtatSession(sessionCourante.getId(), "IN_PROGRESS", userId);
-
-            if (success) {
-                // Mettre à jour l'interface dynamiquement
-                sessionCourante.setEtat("IN_PROGRESS");
-                label_session_vente.setText("Session En Cours : " + sessionCourante.getDescriptionSession());
-                bouton_session_vente.setText("Arrêter Session");
-            }
-
-        } else if ("IN_PROGRESS".equals(etatActuel)) {
-            // ACTION : Arrêter / Clôturer la session
-            int userId = NomUser.getIdUtilisateur();
-            boolean success = Session.changerEtatSession(sessionCourante.getId(), "CLOSED", userId);
-
-            if (success) {
-                // Mettre à jour l'interface dynamiquement
-                sessionCourante.setEtat("CLOSED");
-                label_session_vente.setText("Session terminée. Prêt pour la suivante.");
-                bouton_session_vente.setText("Lancer Session");
-                // Relancer l'initialisation pour charger la session suivante (UNUSED)
-                InitSession();
-            }
-        }
     }
 
     /// bouton action tableau stocks
@@ -652,22 +749,10 @@ public class FenetreVenteProduitControleur {
         colonne_action_encaissement.setCellFactory(cellFactory);
     }
 
-    private static Stage BoiteDialogueBilanJournalierS1;
+    private static Stage BoiteDialogueListeVenteJournalier;
 
-    public static void FermeBoiteDialogueBilanJournalierS1() {
-        BoiteDialogueBilanJournalierS1.close();
-    }
-
-    private static Stage BoiteDialogueBilanJournalierS2;
-
-    public static void FermerBoiteDialogueBilanJournalierS2() {
-        BoiteDialogueBilanJournalierS2.close();
-    }
-
-    private static Stage BoiteDialogueBilanJournalierS3;
-
-    public static void FermerBoiteDialogueBilanJournalierS3() {
-        BoiteDialogueBilanJournalierS3.close();
+    public static void FermerBoiteDialogueListeVenteJournalier() {
+        BoiteDialogueListeVenteJournalier.close();
     }
 
     private void action_bouton_bilan_journalier() {
@@ -675,152 +760,83 @@ public class FenetreVenteProduitControleur {
             @Override
             public TableCell<TableauBilanJournalier, Void> call(final TableColumn<TableauBilanJournalier, Void> param) {
                 final TableCell<TableauBilanJournalier, Void> cell = new TableCell<TableauBilanJournalier, Void>() {
-                    // Initialisation des boutons
-                    private final Button boutonSession1 = new Button("Bilan Session 08-14");
-                    private final Button boutonSession2 = new Button("Bilan Session 14-20");
-                    private final Button boutonSession3 = new Button("Bilan Session 20-08");
-                    private final Button boutonBilanComplet = new Button("Bilan Journalier Complet");
+                    // Initialisation des boutons (Ajout du bouton par tranche horaire)
+                    private final Button boutonBilanComplet = new Button("Bilan Complet");
+                    private final Button boutonBilanCompletDetail = new Button("Voir Bilan Complet Détaillé");
 
                     // Styles CSS pour les boutons (Harmonisés avec votre charte)
                     private final String baseStyle = "-fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 6 12; -fx-cursor: hand; -fx-font-size: 12px;";
                     private final String styleBleue = baseStyle + " -fx-background-color: #2d7dd2 ;";
+                    private final String styleViolet = baseStyle + " -fx-background-color: #EB27F5 ;";
 
                     {
                         // Centrer la cellule dans la colonne du TableView
-                        setAlignment(Pos.CENTER); // <--- LIGNE AJOUTÉE ICI
+                        setAlignment(Pos.CENTER);
+                        boutonBilanComplet.setStyle(styleBleue);
+                        boutonBilanCompletDetail.setStyle(styleViolet);
 
                         // Application des styles de couleur initiaux
-                        boutonSession1.setStyle(styleBleue);
-                        boutonSession2.setStyle(styleBleue);
-                        boutonSession3.setStyle(styleBleue);
-                        boutonBilanComplet.setStyle(styleBleue);
+                        boutonBilanComplet.setOnMouseEntered(
+                                e -> boutonBilanComplet.setStyle(baseStyle + " -fx-background-color: #1a5bb8;"));
+                        boutonBilanComplet.setOnMouseExited(e -> boutonBilanComplet.setStyle(styleBleue));
 
-                        // --- Événements au survol (Effet Hover) ---
-                        boutonSession1.setOnMouseEntered(e -> boutonSession1
-                                .setStyle(baseStyle + " -fx-background-color: #1a5bb8;"));
-                        boutonSession1
-                                .setOnMouseExited(e -> boutonSession1.setStyle(styleBleue));
+                        boutonBilanCompletDetail.setOnMouseEntered(
+                                e -> boutonBilanCompletDetail.setStyle(baseStyle + " -fx-background-color: #BE09C8;"));
+                        boutonBilanCompletDetail.setOnMouseExited(e -> boutonBilanCompletDetail.setStyle(styleViolet));
 
-                        boutonSession2.setOnMouseEntered(e -> boutonSession2
-                                .setStyle(baseStyle + " -fx-background-color: #1a5bb8;"));
-                        boutonSession2
-                                .setOnMouseExited(e -> boutonSession2.setStyle(styleBleue));
-
-                        boutonSession3.setOnMouseEntered(e -> boutonSession3
-                                .setStyle(baseStyle + " -fx-background-color: #1a5bb8;"));
-                        boutonSession3
-                                .setOnMouseExited(e -> boutonSession3.setStyle(styleBleue));
-
-                        boutonBilanComplet.setOnMouseEntered(e -> boutonBilanComplet
-                                .setStyle(baseStyle + " -fx-background-color: #1a5bb8;"));
-                        boutonBilanComplet
-                                .setOnMouseExited(e -> boutonBilanComplet.setStyle(styleBleue));
-
-                        // --- Actions
-                        boutonSession1.setOnAction(event -> {
-                            TableauBilanJournalier data = getTableView().getItems().get(getIndex());
-                            try {
-                                FXMLLoader loader = new FXMLLoader(
-                                        getClass().getResource("BoiteDialogueApprovisionnementProduit.fxml"));
-                                Parent root = loader.load();
-                                root.setStyle("-fx-background-color: white; -fx-background-radius: 15;");
-                                root.setEffect(Functions.ArrierePlan());
-
-                                StackPane contenaire = new StackPane(root);
-                                contenaire.setStyle("-fx-background-color: white; -fx-background-radius: 20;");
-                                contenaire.setPadding(new Insets(20));
-
-                                BoiteDialogueBilanJournalierS1Controleur controleur = loader.getController();
-                                // controleur.chargerDonnees(data.getId());
-
-                                BoiteDialogueBilanJournalierS1 = new Stage();
-                                BoiteDialogueBilanJournalierS1.setResizable(false);
-                                BoiteDialogueBilanJournalierS1.initModality(Modality.APPLICATION_MODAL);
-                                BoiteDialogueBilanJournalierS1
-                                        .initOwner(((javafx.scene.Node) event.getSource()).getScene().getWindow());
-                                BoiteDialogueBilanJournalierS1.initStyle(StageStyle.TRANSPARENT);
-
-                                Scene scene = new Scene(contenaire);
-                                scene.setFill(Color.TRANSPARENT);
-                                BoiteDialogueBilanJournalierS1.setScene(scene);
-                                BoiteDialogueBilanJournalierS1.showAndWait();
-                            } catch (IOException erreur) {
-                                System.err.println(erreur.getMessage());
-                            }
-
-                        });
-
-                        boutonSession2.setOnAction(event -> {
-                            TableauBilanJournalier data = getTableView().getItems().get(getIndex());
-                            try {
-                                FXMLLoader loader = new FXMLLoader(
-                                        getClass().getResource("BoiteDialogueBilanJournalierS2.fxml"));
-                                Parent root = loader.load();
-                                root.setStyle("-fx-background-color: white; -fx-background-radius: 15;");
-                                root.setEffect(Functions.ArrierePlan());
-
-                                StackPane contenaire = new StackPane(root);
-                                contenaire.setStyle("-fx-background-color: white; -fx-background-radius: 20;");
-                                contenaire.setPadding(new Insets(20));
-
-                                BoiteDialogueBilanJournalierS2Controleur controleur = loader.getController();
-                                // controleur.chargerDonnees(data.getIdProduit());
-
-                                BoiteDialogueBilanJournalierS2 = new Stage();
-                                BoiteDialogueBilanJournalierS2.setResizable(false);
-                                BoiteDialogueBilanJournalierS2.initModality(Modality.APPLICATION_MODAL);
-                                BoiteDialogueBilanJournalierS2
-                                        .initOwner(((javafx.scene.Node) event.getSource()).getScene().getWindow());
-                                BoiteDialogueBilanJournalierS1.initStyle(StageStyle.TRANSPARENT);
-
-                                Scene scene = new Scene(contenaire);
-                                scene.setFill(Color.TRANSPARENT);
-                                BoiteDialogueBilanJournalierS2.setScene(scene);
-                                BoiteDialogueBilanJournalierS2.showAndWait();
-                            } catch (IOException erreur) {
-                                System.err.println(erreur.getMessage());
-                            }
-
-                        });
-
-                        boutonSession3.setOnAction(event -> {
-                            TableauBilanJournalier data = getTableView().getItems().get(getIndex());
-                            try {
-                                FXMLLoader loader = new FXMLLoader(
-                                        getClass().getResource("BoiteDialogueBilanJournalierS3.fxml"));
-                                Parent root = loader.load();
-                                root.setStyle("-fx-background-color: white; -fx-background-radius: 15;");
-                                root.setEffect(Functions.ArrierePlan());
-
-                                StackPane contenaire = new StackPane(root);
-                                contenaire.setStyle("-fx-background-color: white; -fx-background-radius: 20;");
-                                contenaire.setPadding(new Insets(20));
-
-                                BoiteDialogueBilanJournalierS3Controleur controleur = loader.getController();
-                                // controleur.chargerDonnees(data.getIdProduit());
-
-                                BoiteDialogueBilanJournalierS3 = new Stage();
-                                BoiteDialogueBilanJournalierS3.setResizable(false);
-                                BoiteDialogueBilanJournalierS3.initModality(Modality.APPLICATION_MODAL);
-                                BoiteDialogueBilanJournalierS3
-                                        .initOwner(((javafx.scene.Node) event.getSource()).getScene().getWindow());
-                                BoiteDialogueBilanJournalierS1.initStyle(StageStyle.TRANSPARENT);
-
-                                Scene scene = new Scene(contenaire);
-                                scene.setFill(Color.TRANSPARENT);
-                                BoiteDialogueBilanJournalierS3.setScene(scene);
-                                BoiteDialogueBilanJournalierS3.showAndWait();
-                            } catch (IOException erreur) {
-                                System.err.println(erreur.getMessage());
-                            }
-
-                        });
+                        // --- Actions ---
 
                         boutonBilanComplet.setOnAction(event -> {
                             TableauBilanJournalier data = getTableView().getItems().get(getIndex());
+                            try {
+                                // Appel de ta fonction DAO basée sur les horaires pour générer la liste
+                                LocalDate dateCible = data.getDate(); // Ou récupérée depuis 'data'
+                                                                      // date
+                                List<InfoPDFBilanJournalier> liste = BilanVente
+                                        .listerProduitsVendusParJour(dateCible);
 
+                                // Génération du PDF global basé sur les tranches horaires
+                                GenerateurPDF.BilanJournalierPdf(liste, "ALL", dateCible);
+
+                                System.out.println("Bilan Horaire Complet généré avec succès !");
+                            } catch (Exception e) {
+                                System.err.println("Erreur génération Bilan Horaire Complet : " + e.getMessage());
+                                e.printStackTrace();
+                            }
                         });
 
+                        boutonBilanCompletDetail.setOnAction(event -> {
+                            TableauBilanJournalier data = getTableView().getItems().get(getIndex());
+                            try {
+                                FXMLLoader loader = new FXMLLoader(
+                                        getClass().getResource("BoiteDialogueListeVenteJournalier.fxml"));
+                                Parent root = loader.load();
+                                root.setStyle("-fx-background-color: white; -fx-background-radius: 15;");
+                                root.setEffect(Functions.ArrierePlan());
+
+                                StackPane contenaire = new StackPane(root);
+                                contenaire.setStyle("-fx-background-color: white; -fx-background-radius: 20;");
+                                contenaire.setPadding(new Insets(20));
+
+                                BoiteDialogueListeVenteJournalierControleur controleur = loader.getController();
+                                controleur.chargerDonnees(data.getDate());
+
+                                BoiteDialogueListeVenteJournalier = new Stage();
+                                BoiteDialogueListeVenteJournalier.setResizable(false);
+                                BoiteDialogueListeVenteJournalier.initModality(Modality.APPLICATION_MODAL);
+                                BoiteDialogueListeVenteJournalier
+                                        .initOwner(((javafx.scene.Node) event.getSource()).getScene().getWindow());
+                                BoiteDialogueListeVenteJournalier.initStyle(StageStyle.TRANSPARENT);
+
+                                Scene scene = new Scene(contenaire);
+                                scene.setFill(Color.TRANSPARENT);
+                                BoiteDialogueListeVenteJournalier.setScene(scene);
+                                BoiteDialogueListeVenteJournalier.showAndWait();
+                            } catch (IOException erreur) {
+                                System.err.println(erreur.getMessage());
+                            }
+                            initialize();
+                        });
                     }
 
                     @Override
@@ -829,8 +845,8 @@ public class FenetreVenteProduitControleur {
                         if (empty || getIndex() < 0 || getIndex() >= getTableView().getItems().size()) {
                             setGraphic(null);
                         } else {
-                            // Espacement de 8 pixels entre les deux boutons et centrage du HBox
-                            HBox box = new HBox(8, boutonSession1, boutonSession2, boutonSession3, boutonBilanComplet);
+                            // Intégration du nouveau bouton dans la ligne HBox
+                            HBox box = new HBox(8, boutonBilanComplet, boutonBilanCompletDetail);
                             box.setAlignment(Pos.CENTER);
                             setGraphic(box);
                         }
@@ -886,6 +902,14 @@ public class FenetreVenteProduitControleur {
                         // --- Actions
                         boutonDetail.setOnAction(event -> {
                             TableauBilanMensuel data = getTableView().getItems().get(getIndex());
+                            Integer anneeSelectionnee = choicebox_annee_bilan_mensuel.getValue();
+                            if (data == null || anneeSelectionnee == null) {
+                                return;
+                            }
+
+                            int mois = Functions.convertirMoisEnNumero(data.getMois()); // ex. "Novembre" -> 11 ou "11"
+                                                                                        // -> 11
+
                             try {
                                 FXMLLoader loader = new FXMLLoader(
                                         getClass().getResource("BoiteDialogueBilanMensuel.fxml"));
@@ -898,8 +922,7 @@ public class FenetreVenteProduitControleur {
                                 contenaire.setPadding(new Insets(20));
 
                                 BoiteDialogueBilanMensuelControleur controleur = loader.getController();
-                                // controleur.chargerDonnees(data.getId());
-
+                                controleur.chargerBilanMensuel(anneeSelectionnee, mois);
                                 BoiteDialogueBilanMensuel = new Stage();
                                 BoiteDialogueBilanMensuel.setResizable(false);
                                 BoiteDialogueBilanMensuel.initModality(Modality.APPLICATION_MODAL);
@@ -913,8 +936,8 @@ public class FenetreVenteProduitControleur {
                                 BoiteDialogueBilanMensuel.showAndWait();
                             } catch (IOException erreur) {
                                 System.err.println(erreur.getMessage());
+                                erreur.printStackTrace();
                             }
-
                         });
 
                         boutonImpressBilanComplet.setOnAction(event -> {
@@ -952,96 +975,117 @@ public class FenetreVenteProduitControleur {
         BoiteDialogueBilanAnnuel.close();
     }
 
-    private void action_bouton_bilan_annuel() {
-        Callback<TableColumn<TableauBilanAnnuel, Void>, TableCell<TableauBilanAnnuel, Void>> cellFactory = new Callback<TableColumn<TableauBilanAnnuel, Void>, TableCell<TableauBilanAnnuel, Void>>() {
-            @Override
-            public TableCell<TableauBilanAnnuel, Void> call(final TableColumn<TableauBilanAnnuel, Void> param) {
-                final TableCell<TableauBilanAnnuel, Void> cell = new TableCell<TableauBilanAnnuel, Void>() {
-                    // Initialisation des boutons
-                    private final Button boutonDetail = new Button("Detail");
-                    private final Button boutonImpressBilanComplet = new Button("Imprimmer Bilan");
-
-                    // Styles CSS pour les boutons (Harmonisés avec votre charte)
-                    private final String baseStyle = "-fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 6 12; -fx-cursor: hand; -fx-font-size: 12px;";
-                    private final String styleBleue = baseStyle + " -fx-background-color: #2d7dd2 ;";
-
-                    {
-                        // Centrer la cellule dans la colonne du TableView
-                        setAlignment(Pos.CENTER); // <--- LIGNE AJOUTÉE ICI
-
-                        // Application des styles de couleur initiaux
-                        boutonDetail.setStyle(styleBleue);
-                        boutonImpressBilanComplet.setStyle(styleBleue);
-
-                        // --- Événements au survol (Effet Hover) ---
-                        boutonDetail.setOnMouseEntered(e -> boutonDetail
-                                .setStyle(baseStyle + " -fx-background-color: #1a5bb8;"));
-                        boutonDetail
-                                .setOnMouseExited(e -> boutonDetail.setStyle(styleBleue));
-
-                        boutonImpressBilanComplet.setOnMouseEntered(e -> boutonImpressBilanComplet
-                                .setStyle(baseStyle + " -fx-background-color: #1a5bb8;"));
-                        boutonImpressBilanComplet
-                                .setOnMouseExited(e -> boutonImpressBilanComplet.setStyle(styleBleue));
-
-                        // --- Actions
-                        boutonDetail.setOnAction(event -> {
-                            TableauBilanAnnuel data = getTableView().getItems().get(getIndex());
-                            try {
-                                FXMLLoader loader = new FXMLLoader(
-                                        getClass().getResource("BoiteDialogueBilanAnnuel.fxml"));
-                                Parent root = loader.load();
-                                root.setStyle("-fx-background-color: white; -fx-background-radius: 15;");
-                                root.setEffect(Functions.ArrierePlan());
-
-                                StackPane contenaire = new StackPane(root);
-                                contenaire.setStyle("-fx-background-color: white; -fx-background-radius: 20;");
-                                contenaire.setPadding(new Insets(20));
-
-                                BoiteDialogueBilanAnnuelControleur controleur = loader.getController();
-                                // controleur.chargerDonnees(data.getId());
-
-                                BoiteDialogueBilanAnnuel = new Stage();
-                                BoiteDialogueBilanAnnuel.setResizable(false);
-                                BoiteDialogueBilanAnnuel.initModality(Modality.APPLICATION_MODAL);
-                                BoiteDialogueBilanAnnuel
-                                        .initOwner(((javafx.scene.Node) event.getSource()).getScene().getWindow());
-                                BoiteDialogueBilanAnnuel.initStyle(StageStyle.TRANSPARENT);
-
-                                Scene scene = new Scene(contenaire);
-                                scene.setFill(Color.TRANSPARENT);
-                                BoiteDialogueBilanAnnuel.setScene(scene);
-                                BoiteDialogueBilanAnnuel.showAndWait();
-                            } catch (IOException erreur) {
-                                System.err.println(erreur.getMessage());
-                            }
-
-                        });
-
-                        boutonImpressBilanComplet.setOnAction(event -> {
-                            TableauBilanAnnuel data = getTableView().getItems().get(getIndex());
-
-                        });
-
-                    }
-
-                    @Override
-                    public void updateItem(Void item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (empty || getIndex() < 0 || getIndex() >= getTableView().getItems().size()) {
-                            setGraphic(null);
-                        } else {
-                            // Espacement de 8 pixels entre les deux boutons et centrage du HBox
-                            HBox box = new HBox(8, boutonDetail, boutonImpressBilanComplet);
-                            box.setAlignment(Pos.CENTER);
-                            setGraphic(box);
-                        }
-                    }
-                };
-                return cell;
-            }
-        };
-
-        colonne_actions_bilan_annuel.setCellFactory(cellFactory);
+    //////////////// fonctions pour allimenter le nouveau bilan annuel
+    //////////////// ///////////////////////////////
+    ///
+    private List<Integer> chargerAnneesDisponibles() {
+        List<Integer> annees = BilanVente.listerAnneesDisponiblesBilanAnnuel("PAYEE");
+        if (annees.isEmpty()) {
+            // Repli si aucune vente PAYEE n'existe encore en base
+            return List.of(LocalDate.now().getYear());
+        }
+        return annees;
     }
+
+    @SuppressWarnings("unchecked")
+    private void chargerBilanAnnuelComplet(int annee) {
+        bilanAnnuelCourant = BilanVente.chargerBilanAnnuel(annee, "PAYEE");
+
+        SyntheseAnnuelle s = bilanAnnuelCourant.synthese();
+        txt_nb_tickets.setText(String.valueOf(s != null ? s.nbTickets() : 0L));
+        txt_ca_net.setText(formatFcfa(s != null ? s.caNet() : BigDecimal.ZERO) + " FCFA");
+        txt_marge_brute.setText(formatFcfa(s != null ? s.margeBruteEstimee() : BigDecimal.ZERO) + " FCFA");
+        txt_panier_moyen.setText(formatFcfa(s != null ? s.panierMoyen() : BigDecimal.ZERO) + " FCFA");
+
+        ((TableView<EncaissementAnnuel>) table_encaissements)
+                .setItems(FXCollections.observableArrayList(bilanAnnuelCourant.encaissements()));
+        ((TableView<VenteMensuelleAnnuelle>) table_mensuel)
+                .setItems(FXCollections.observableArrayList(bilanAnnuelCourant.evolutionMensuelle()));
+        ((TableView<PerformanceVendeurAnnuelle>) table_vendeurs)
+                .setItems(FXCollections.observableArrayList(bilanAnnuelCourant.performanceVendeurs()));
+        ((TableView<EtatStockAnnuel>) table_stocks)
+                .setItems(FXCollections.observableArrayList(bilanAnnuelCourant.etatsStock()));
+    }
+
+    private String formatFcfa(BigDecimal valeur) {
+        BigDecimal v = valeur != null ? valeur.setScale(2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        return fmtFcfa.format(v);
+    }
+
+    @FXML
+    @SuppressWarnings("unchecked")
+    void actualiserBilan(ActionEvent event) {
+        Integer annee = ((ChoiceBox<Integer>) choice_annee).getValue();
+        chargerBilanAnnuelComplet(annee != null ? annee : LocalDate.now().getYear());
+    }
+
+    @FXML
+    void imprimerPdfSelection(ActionEvent event) {
+        Integer annee = (choice_annee != null) ? choice_annee.getValue() : null;
+        int cible = (annee != null) ? annee : LocalDate.now().getYear();
+
+        if (bilanAnnuelCourant == null || bilanAnnuelCourant.annee() != cible) {
+            chargerBilanAnnuelComplet(cible);
+        }
+
+        if (bilanAnnuelCourant == null) {
+            Functions.Alerte_avertissement("Aucune donnée de bilan annuel disponible pour l'année " + cible + ".");
+            return;
+        }
+
+        OptionsPdfBilanAnnuel options = new OptionsPdfBilanAnnuel(
+                chk_synthese.isSelected(),
+                chk_encaissements.isSelected(),
+                chk_evolution_mensuelle.isSelected(),
+                chk_performance_vendeurs.isSelected(),
+                chk_etat_stocks.isSelected());
+
+        if (!options.auMoinsUneSection()) {
+            Functions.Alerte_avertissement("Sélectionne au moins une section avant de générer le PDF.");
+            return;
+        }
+
+        File pdf = GenerateurPDF.BilanAnnuelPdf(bilanAnnuelCourant, options);
+        if (pdf == null) {
+            Functions.Alerte_avertissement("Impossible de générer le PDF du bilan annuel.");
+        }
+    }
+
+    @FXML
+    void toutCocher(ActionEvent event) {
+        setToutesCases(true);
+    }
+
+    @FXML
+    void toutDecocher(ActionEvent event) {
+        setToutesCases(false);
+    }
+
+    private void setToutesCases(boolean etat) {
+        chk_synthese.setSelected(etat);
+        chk_encaissements.setSelected(etat);
+        chk_evolution_mensuelle.setSelected(etat);
+        chk_performance_vendeurs.setSelected(etat);
+        chk_etat_stocks.setSelected(etat);
+    }
+
+    public record OptionsPdfBilanAnnuel(
+            boolean synthese,
+            boolean encaissements,
+            boolean evolutionMensuelle,
+            boolean performanceVendeurs,
+            boolean etatStocks) {
+        public boolean auMoinsUneSection() {
+            return synthese || encaissements || evolutionMensuelle || performanceVendeurs || etatStocks;
+        }
+    }
+
+    private static DecimalFormat creerFormatFcfa() {
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.FRANCE);
+        symbols.setGroupingSeparator(' ');
+        symbols.setDecimalSeparator(',');
+        return new DecimalFormat("#,##0.00", symbols);
+    }
+
 }

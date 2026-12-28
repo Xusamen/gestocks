@@ -20,18 +20,19 @@
 .table-view .column-header {
     -fx-background-color:#8DFBB6 ;
     -fx-font-weight: bold;
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
 }
 
 .table-view .cell {
-    -fx-font-size: 12px;
+    -fx-font-size: 14px;
     -fx-padding: 5px;
+    -fx-font-weight: bold;
 }
 
 .table-view-2 .column-header {
     -fx-background-color:#00BFFF;
     -fx-font-weight: bold;
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
 }
 
 

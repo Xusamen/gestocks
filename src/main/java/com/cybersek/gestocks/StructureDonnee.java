@@ -1,9 +1,12 @@
 package com.cybersek.gestocks;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+
 import javafx.beans.property.*;
 
 public class StructureDonnee {
@@ -123,10 +126,11 @@ public class StructureDonnee {
         private int quantiteAppro;
         private int quantiteRestante;
         private String unite;
+        private String etat;
 
         public InfoProduit(Long idStock, LocalDate dateAppro, LocalDate datePeremption,
                 BigDecimal prixUnitaireAchat, BigDecimal prixUnitaireVente,
-                int quantiteAppro, int quantiteRestante, String unite) {
+                int quantiteAppro, int quantiteRestante, String unite, String etat) {
             this.idStock = idStock;
             this.dateAppro = dateAppro;
             this.datePeremption = datePeremption;
@@ -135,6 +139,7 @@ public class StructureDonnee {
             this.quantiteAppro = quantiteAppro;
             this.quantiteRestante = quantiteRestante;
             this.unite = unite;
+            this.etat = etat;
         }
 
         // Getters bruts
@@ -168,6 +173,10 @@ public class StructureDonnee {
 
         public String getUnite() {
             return unite;
+        }
+
+        public String getEtat() {
+            return etat;
         }
 
         // Getters formatés pour les dates
@@ -432,113 +441,411 @@ public class StructureDonnee {
         }
     }
 
-    public static class SessionVente {
-        private Long id;
-        private LocalDateTime dateVente;
-        private String descriptionSession;
-        private String etat; // 'UNUSED', 'IN_PROGRESS', 'CLOSED'
-        private Integer userStart;
-        private Integer userStop;
+    public static class InfoPDFBilanJournalier {
+        private String libelleBilan;
+        private String nomProduit;
+        private int quantiteDepart;
+        private int quantiteConsomme;
+        private int quantiteRestante;
+        private BigDecimal prixUnitaire;
 
-        // Constructeur complet
-        public SessionVente(Long id, LocalDateTime dateVente, String descriptionSession, String etat, Integer userStart,
-                Integer userStop) {
-            this.id = id;
-            this.dateVente = dateVente;
-            this.descriptionSession = descriptionSession;
-            this.etat = etat;
-            this.userStart = userStart;
-            this.userStop = userStop;
+        // Constructeur par défaut
+        public InfoPDFBilanJournalier() {
         }
 
-        // Constructeur vide
-        public SessionVente() {
+        // Constructeur avec tous les paramètres
+        public InfoPDFBilanJournalier(String libelleBilan, String nomProduit, int quantiteDepart, int quantiteConsomme,
+                int quantiteRestante, BigDecimal prixUnitaire) {
+            this.libelleBilan = libelleBilan;
+            this.nomProduit = nomProduit;
+            this.quantiteDepart = quantiteDepart;
+            this.quantiteConsomme = quantiteConsomme;
+            this.quantiteRestante = quantiteRestante;
+            this.prixUnitaire = prixUnitaire;
         }
 
         // Getters et Setters
-        public Long getId() {
-            return id;
+        public String getLibelleBilan() {
+            return libelleBilan;
         }
 
-        public void setId(Long id) {
-            this.id = id;
+        public void setLibelleBilan(String libelleBilan) {
+            this.libelleBilan = libelleBilan;
         }
 
-        public LocalDateTime getDateVente() {
-            return dateVente;
+        public String getNomProduit() {
+            return nomProduit;
         }
 
-        public void setDateVente(LocalDateTime dateVente) {
-            this.dateVente = dateVente;
+        public int getQuantiteDepart() {
+            return quantiteDepart;
         }
 
-        public String getDescriptionSession() {
-            return descriptionSession;
+        public int getQuantiteConsomme() {
+            return quantiteConsomme;
         }
 
-        public void setDescriptionSession(String descriptionSession) {
-            this.descriptionSession = descriptionSession;
+        public int getQuantiteRestante() {
+            return quantiteRestante;
         }
 
-        public String getEtat() {
-            return etat;
+        public BigDecimal getPrixUnitaire() {
+            return prixUnitaire;
         }
 
-        public void setEtat(String etat) {
-            this.etat = etat;
-        }
-
-        public Integer getUserStart() {
-            return userStart;
-        }
-
-        public void setUserStart(Integer userStart) {
-            this.userStart = userStart;
-        }
-
-        public Integer getUserStop() {
-            return userStop;
-        }
-
-        public void setUserStop(Integer userStop) {
-            this.userStop = userStop;
+        public BigDecimal getPrixTotal() {
+            if (prixUnitaire == null) {
+                return BigDecimal.ZERO;
+            }
+            return prixUnitaire.multiply(BigDecimal.valueOf(quantiteConsomme));
         }
     }
 
-    public static class InfoUser {
-        private int id;
-        private String nom;
-        private String prenom;
-        private String identifiant;
-        private String fonction;
+    public static class TotauxEncaissement {
+        private final BigDecimal totalEspeces;
+        private final BigDecimal totalMobileMoney;
+        private final BigDecimal totalGeneral;
 
-        public InfoUser(int id, String nom, String prenom, String identifiant, String fonction) {
-            this.id = id;
-            this.nom = nom;
-            this.prenom = prenom;
-            this.identifiant = identifiant;
-            this.fonction = fonction;
+        public TotauxEncaissement(BigDecimal totalEspeces, BigDecimal totalMobileMoney, BigDecimal totalGeneral) {
+            this.totalEspeces = totalEspeces != null ? totalEspeces : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            this.totalMobileMoney = totalMobileMoney != null ? totalMobileMoney
+                    : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            this.totalGeneral = totalGeneral != null ? totalGeneral : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         }
 
-        // Getters
-        public int getId() {
-            return id;
+        public BigDecimal getTotalEspeces() {
+            return totalEspeces;
         }
 
-        public String getNom() {
-            return nom;
+        public BigDecimal getTotalMobileMoney() {
+            return totalMobileMoney;
         }
 
-        public String getPrenom() {
-            return prenom;
+        public BigDecimal getTotalGeneral() {
+            return totalGeneral;
+        }
+    }
+
+    public static class InfoPDFBilanMensuel {
+        private String nomProduit;
+        private int quantiteDepart;
+        private int quantiteConsomme;
+        private int quantiteRestante;
+        private BigDecimal prixUnitaire;
+
+        // Constructeur par défaut
+        public InfoPDFBilanMensuel() {
         }
 
-        public String getIdentifiant() {
-            return identifiant;
+        // Constructeur avec tous les paramètres
+        public InfoPDFBilanMensuel(String nomProduit, int quantiteDepart, int quantiteConsomme,
+                int quantiteRestante, BigDecimal prixUnitaire) {
+            this.nomProduit = nomProduit;
+            this.quantiteDepart = quantiteDepart;
+            this.quantiteConsomme = quantiteConsomme;
+            this.quantiteRestante = quantiteRestante;
+            this.prixUnitaire = prixUnitaire;
+
         }
 
-        public String getFonction() {
-            return fonction;
+        // Getters et Setters
+        public String getNomProduit() {
+            return nomProduit;
         }
+
+        public int getQuantiteDepart() {
+            return quantiteDepart;
+        }
+
+        public int getQuantiteConsomme() {
+            return quantiteConsomme;
+        }
+
+        public int getQuantiteRestante() {
+            return quantiteRestante;
+        }
+
+        public BigDecimal getPrixUnitaire() {
+            return prixUnitaire;
+        }
+
+        public BigDecimal getPrixTotal() {
+            if (prixUnitaire == null) {
+                return BigDecimal.ZERO;
+            }
+            // Multiplication correcte avec BigDecimal
+            return prixUnitaire.multiply(BigDecimal.valueOf(quantiteConsomme));
+        }
+
+    }
+
+    public static class InfoPDFBilanAnnuel {
+
+        private String nomProduit;
+        private int quantiteDepart;
+        private int quantiteConsomme;
+        private int quantiteRestante;
+        private BigDecimal prixUnitaire;
+
+        // Constructeur par défaut
+        public InfoPDFBilanAnnuel() {
+        }
+
+        // Constructeur avec tous les paramètres
+        public InfoPDFBilanAnnuel(String nomProduit, int quantiteDepart, int quantiteConsomme,
+                int quantiteRestante, BigDecimal prixUnitaire) {
+            this.nomProduit = nomProduit;
+            this.quantiteDepart = quantiteDepart;
+            this.quantiteConsomme = quantiteConsomme;
+            this.quantiteRestante = quantiteRestante;
+            this.prixUnitaire = prixUnitaire;
+        }
+
+        // Getters et Setters
+        public String getNomProduit() {
+            return nomProduit;
+        }
+
+        public int getQuantiteDepart() {
+            return quantiteDepart;
+        }
+
+        public int getQuantiteConsomme() {
+            return quantiteConsomme;
+        }
+
+        public int getQuantiteRestante() {
+            return quantiteRestante;
+        }
+
+        public BigDecimal getPrixUnitaire() {
+            return prixUnitaire;
+        }
+
+        public BigDecimal getPrixTotal() {
+            if (prixUnitaire == null) {
+                return BigDecimal.ZERO;
+            }
+            // Multiplication correcte avec BigDecimal
+            return prixUnitaire.multiply(BigDecimal.valueOf(quantiteConsomme));
+        }
+
+    }
+
+    public static class AlerteLot {
+
+        private final long idProduit;
+        private final long idStock;
+        private final String nomProduit;
+        private final int numeroLot;
+        private final String dateApprov;
+        private final String dateExp;
+        private final int joursRestants;
+
+        public AlerteLot(long idProduit, long idStock, String nomProduit, int numeroLot,
+                String dateApprov, String dateExp, int joursRestants) {
+            this.idProduit = idProduit;
+            this.idStock = idStock;
+            this.nomProduit = nomProduit;
+            this.numeroLot = numeroLot;
+            this.dateApprov = dateApprov;
+            this.dateExp = dateExp;
+            this.joursRestants = joursRestants;
+        }
+
+        public long getIdProduit() {
+            return idProduit;
+        }
+
+        public long getIdStock() {
+            return idStock;
+        }
+
+        public String getNomProduit() {
+            return nomProduit;
+        }
+
+        public int getNumeroLot() {
+            return numeroLot;
+        }
+
+        public String getDateApprov() {
+            return dateApprov;
+        }
+
+        public String getDateExp() {
+            return dateExp;
+        }
+
+        public int getJoursRestants() {
+            return joursRestants;
+        }
+    }
+
+    public static class DetailBilanMensuelProduit {
+        private final Long idProduit;
+        private final String nomProduit;
+        private final int totalVendu;
+        private final BigDecimal prixUnitaire;
+        private final BigDecimal prixTotal;
+
+        public DetailBilanMensuelProduit(Long idProduit, String nomProduit, int totalVendu,
+                BigDecimal prixUnitaire, BigDecimal prixTotal) {
+            this.idProduit = idProduit;
+            this.nomProduit = nomProduit;
+            this.totalVendu = totalVendu;
+            this.prixUnitaire = prixUnitaire;
+            this.prixTotal = prixTotal;
+        }
+
+        public Long getIdProduit() {
+            return idProduit;
+        }
+
+        public String getNomProduit() {
+            return nomProduit;
+        }
+
+        public int getTotalVendu() {
+            return totalVendu;
+        }
+
+        public BigDecimal getPrixUnitaire() {
+            return prixUnitaire;
+        }
+
+        public BigDecimal getPrixTotal() {
+            return prixTotal;
+        }
+    }
+
+    public static class LigneVenteJournalier {
+        private final long idVente;
+        private final String numeroRecu;
+        private final String identifiantBinome;
+        private final String heureVente;
+        private final String typeEncaissement;
+        private final BigDecimal montantTotal;
+        private final String statutVente;
+
+        public LigneVenteJournalier(long idVente, String numeroRecu, String identifiantBinome,
+                String heureVente, String typeEncaissement, BigDecimal montantTotal, String statutVente) {
+            this.idVente = idVente;
+            this.numeroRecu = numeroRecu != null ? numeroRecu : "-";
+            this.identifiantBinome = identifiantBinome != null ? identifiantBinome : "-/-";
+            this.heureVente = heureVente != null ? heureVente : "";
+            this.typeEncaissement = typeEncaissement != null ? typeEncaissement : "-";
+            this.montantTotal = montantTotal != null ? montantTotal : BigDecimal.ZERO;
+            this.statutVente = statutVente != null ? statutVente : "-";
+        }
+
+        public long getIdVente() {
+            return idVente;
+        }
+
+        public String getNumeroRecu() {
+            return numeroRecu;
+        }
+
+        public String getIdentifiantBinome() {
+            return identifiantBinome;
+        }
+
+        public String getHeureVente() {
+            return heureVente;
+        }
+
+        public String getTypeEncaissement() {
+            return typeEncaissement;
+        }
+
+        public BigDecimal getMontantTotal() {
+            return montantTotal;
+        }
+
+        public String getStatutVente() {
+            return statutVente;
+        }
+    }
+
+    public static class LigneDetailPanier {
+        private final String nomProduit;
+        private final int quantite;
+        private final BigDecimal prixUnitaire;
+        private final BigDecimal montantTotal;
+
+        public LigneDetailPanier(String nomProduit, int quantite, BigDecimal prixUnitaire, BigDecimal montantTotal) {
+            this.nomProduit = nomProduit != null ? nomProduit : "-";
+            this.quantite = quantite;
+            this.prixUnitaire = prixUnitaire != null ? prixUnitaire : BigDecimal.ZERO;
+            this.montantTotal = montantTotal != null ? montantTotal : BigDecimal.ZERO;
+        }
+
+        public String getNomProduit() {
+            return nomProduit;
+        }
+
+        public int getQuantite() {
+            return quantite;
+        }
+
+        public BigDecimal getPrixUnitaire() {
+            return prixUnitaire;
+        }
+
+        public BigDecimal getMontantTotal() {
+            return montantTotal;
+        }
+    }
+
+    public record SyntheseAnnuelle(
+            long nbTickets,
+            BigDecimal caBrut,
+            BigDecimal totalRemises,
+            BigDecimal caNet,
+            BigDecimal camvEstime,
+            BigDecimal margeBruteEstimee,
+            BigDecimal panierMoyen) {
+    }
+
+    public record VenteMensuelleAnnuelle(
+            String mois, // Format YYYY-MM
+            long nbTickets,
+            BigDecimal caNet,
+            BigDecimal camvEstime,
+            BigDecimal margeBruteEstimee) {
+    }
+
+    public record EncaissementAnnuel(
+            String modeEncaissement,
+            long nbVentes,
+            BigDecimal caNet) {
+    }
+
+    public record PerformanceVendeurAnnuelle(
+            Integer idUtilisateur,
+            String identifiant,
+            String nomComplet,
+            String fonction,
+            long nbTickets,
+            BigDecimal caNet) {
+    }
+
+    public record EtatStockAnnuel(
+            String etat, // 'OK' ou 'EXP'
+            long nbLots,
+            long unitesRestantes,
+            BigDecimal valeurStockAchat,
+            BigDecimal valeurStockVente) {
+    }
+
+    public record BilanAnnuelComplet(
+            int annee,
+            String statutFiltre,
+            SyntheseAnnuelle synthese,
+            List<VenteMensuelleAnnuelle> evolutionMensuelle,
+            List<EncaissementAnnuel> encaissements,
+            List<PerformanceVendeurAnnuelle> performanceVendeurs,
+            List<EtatStockAnnuel> etatsStock) {
     }
 }

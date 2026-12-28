@@ -7,10 +7,9 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-
 <Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="250.0" prefWidth="500.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cybersek.gestocks.BoiteDialogueAjouterProduitCommandeControleur">
    <children>
-      <Label layoutY="1.0" prefHeight="45.0" prefWidth="500.0" text=" Ajouter Produit">
+      <Label layoutY="1.0" prefHeight="45.0" prefWidth="500.0" text=" Ajouter Produit au Panier">
          <font>
             <Font name="System Bold" size="30.0" />
          </font>
@@ -32,12 +31,12 @@
          </font>
       </Button>
       <TextField fx:id="champ_quantite" alignment="CENTER" layoutX="198.0" layoutY="150.0" prefHeight="28.0" prefWidth="91.0" stylesheets="@css/style.css" />
-      <Label alignment="CENTER" layoutX="163.0" layoutY="125.0" prefHeight="17.0" prefWidth="169.0" text="Quantité Voulu">
+      <Label alignment="CENTER" layoutX="163.0" layoutY="125.0" prefHeight="17.0" prefWidth="169.0" text="Quantité">
          <font>
             <Font name="System Bold Italic" size="12.0" />
          </font>
       </Label>
       <Button layoutX="238.0" layoutY="211.0" mnemonicParsing="false" onAction="#Fermer_Fenetre" styleClass="rouge-button" stylesheets="@css/button_bilan.css" text="Fermer Fenetre" />
-      <Button layoutX="360.0" layoutY="211.0" mnemonicParsing="false" onAction="#Ajouter_Produit" prefHeight="25.0" prefWidth="128.0" styleClass="consulter-button" stylesheets="@css/button_bilan.css" text="Ajouter Produit " />
+      <Button layoutX="360.0" layoutY="211.0" mnemonicParsing="false" onAction="#Ajouter_Produit" prefHeight="25.0" prefWidth="128.0" styleClass="consulter-button" stylesheets="@css/button_bilan.css" text="Valider" />
    </children>
 </Pane>

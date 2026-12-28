@@ -38,6 +38,9 @@ public class BoiteDialogueInfoProduitControleur {
     private TableColumn<InfoProduit, String> colonne_unite_appro;
 
     @FXML
+    private TableColumn<InfoProduit, String> colonne_etat_appro;
+
+    @FXML
     private Text label_nom_produit;
 
     @FXML
@@ -69,7 +72,7 @@ public class BoiteDialogueInfoProduitControleur {
         colonne_quantite_appro.setCellValueFactory(new PropertyValueFactory<>("quantiteAppro"));
         colonne_quantite_restante.setCellValueFactory(new PropertyValueFactory<>("quantiteRestante"));
         colonne_unite_appro.setCellValueFactory(new PropertyValueFactory<>("Unite"));
-
+        colonne_etat_appro.setCellValueFactory(new PropertyValueFactory<>("Etat"));
 
         // 4. Charger et lier les données de la table stocks
         ObservableList<InfoProduit> listeInfos = GestionProduit.listerInfosStocksParProduit(idProduit);

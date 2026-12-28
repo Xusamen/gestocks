@@ -32,7 +32,7 @@ public class BoiteDialogueAjouterProduitCommandeControleur {
     void Ajouter_Produit(ActionEvent event) {
         long id_vente = FenetreVenteProduitControleur.getID_VENTE();
         if (id_vente == -1){
-            FenetreVenteProduitControleur.setID_VENTE(Commande.creerVente());
+            FenetreVenteProduitControleur.setID_VENTE(Commande.creerVente(NomUser.getIdUtilisateur()));
         }
         id_vente = FenetreVenteProduitControleur.getID_VENTE();
         int quantite_produit = Integer.parseInt(champ_quantite.getText().trim());

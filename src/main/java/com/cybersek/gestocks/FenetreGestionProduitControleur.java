@@ -26,6 +26,7 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Callback;
 
+import com.cybersek.gestocks.StructureDonnee.AlerteLot;
 import com.cybersek.gestocks.StructureDonnee.InventaireStocks;
 import com.cybersek.gestocks.StructureDonnee.Produit;
 import com.cybersek.gestocks.ModuleStocks.GestionProduit;
@@ -74,6 +75,30 @@ public class FenetreGestionProduitControleur {
     @FXML
     private TableView<InventaireStocks> tableau_inventaire;
 
+    // GESTION EXP
+    @FXML
+    private TableView<AlerteLot> tableau_alerte_exp;
+
+    @FXML
+    private TableColumn<AlerteLot, Integer> colonne_numero_lot_exp;
+
+    @FXML
+    private TableColumn<AlerteLot, String> colonne_nom_produit_exp;
+
+    @FXML
+    private TableColumn<AlerteLot, String> colonne_date_exp;
+
+    @FXML
+    private TableColumn<AlerteLot, Void> colonne_actions_exp;
+
+    @FXML
+    private TableColumn<AlerteLot, String> colonne_date_appro_exp;
+
+    @FXML
+    private TableColumn<AlerteLot, Integer> colonne_jours_restant_exp;
+
+    //////
+
     private ObservableList<InventaireStocks> listeInventaireComplet = FXCollections.observableArrayList();
     private FilteredList<InventaireStocks> listeFiltreeInventaire;
 
@@ -83,15 +108,19 @@ public class FenetreGestionProduitControleur {
     // 2. Liste filtrée liée au tableau
     private FilteredList<Produit> listeFiltree;
 
+    private ObservableList<AlerteLot> listeAlertes;
+
     @FXML
     public void initialize() {
         // Configuration des colonnes
         colonne_nom_produit.setCellValueFactory(new PropertyValueFactory<>("libelleProduit"));
         colonne_date_produit.setCellValueFactory(new PropertyValueFactory<>("dateCreationFormat"));
         action_bouton_gestion_produit();
+        action_bouton_alerte_produit_exp();
         chargerProduits();
         configurerRechercheDynamique();
         initialiserInventaire();
+        initialiserAlerte();
     }
 
     private void initialiserInventaire() {
@@ -141,6 +170,35 @@ public class FenetreGestionProduitControleur {
     @FXML
     void initialize_liste_produit() {
         chargerProduits();
+    }
+
+    private void initialiserAlerte() {
+        colonne_nom_produit_exp.setCellValueFactory(new PropertyValueFactory<>("nomProduit"));
+        colonne_numero_lot_exp.setCellValueFactory(new PropertyValueFactory<>("numeroLot"));
+        colonne_date_appro_exp.setCellValueFactory(new PropertyValueFactory<>("dateApprov"));
+        colonne_date_exp.setCellValueFactory(new PropertyValueFactory<>("dateExp"));
+        colonne_jours_restant_exp.setCellValueFactory(new PropertyValueFactory<>("joursRestants"));
+
+        listeAlertes = GestionProduit.recupererLotsProchesExpiration();
+        tableau_alerte_exp.setItems(listeAlertes);
+
+        // Priorité visuelle selon le nombre de jours restants avant expiration
+        tableau_alerte_exp.setRowFactory(tv -> new TableRow<>() {
+            @Override
+            protected void updateItem(AlerteLot item, boolean empty) {
+                super.updateItem(item, empty);
+                if (item == null || empty) {
+                    setStyle("");
+                    setTooltip(null);
+                } else if (item.getJoursRestants() <= 7) {
+                    setStyle("-fx-background-color: #fdecea; -fx-text-background-color: #842029;");
+                    setTooltip(new Tooltip("Urgent : expire dans " + item.getJoursRestants() + " jour(s)"));
+                } else {
+                    setStyle("-fx-background-color: #fff8e6; -fx-text-background-color: #664d03;");
+                    setTooltip(new Tooltip("Expire dans " + item.getJoursRestants() + " jour(s)"));
+                }
+            }
+        });
     }
 
     private static Stage BoiteDialogueAjouterProduit;
@@ -364,4 +422,68 @@ public class FenetreGestionProduitControleur {
         colonne_action_produit.setCellFactory(cellFactory);
     }
 
+    private void action_bouton_alerte_produit_exp() {
+        Callback<TableColumn<AlerteLot, Void>, TableCell<AlerteLot, Void>> cellFactory = new Callback<TableColumn<AlerteLot, Void>, TableCell<AlerteLot, Void>>() {
+            @Override
+            public TableCell<AlerteLot, Void> call(final TableColumn<AlerteLot, Void> param) {
+                final TableCell<AlerteLot, Void> cell = new TableCell<AlerteLot, Void>() {
+                    private final Button boutonPasserExp = new Button("Retirer du Stock");
+
+                    private final String baseStyle = "-fx-text-fill: white; -fx-font-weight: bold; "
+                            + "-fx-background-radius: 6; -fx-padding: 6 12; -fx-cursor: hand; -fx-font-size: 12px;";
+                    private final String styleRouge = baseStyle + " -fx-background-color: #E53935;";
+
+                    {
+                        boutonPasserExp.setStyle(styleRouge);
+
+                        boutonPasserExp.setOnMouseEntered(
+                                e -> boutonPasserExp.setStyle(baseStyle + " -fx-background-color: #C62828;"));
+                        boutonPasserExp.setOnMouseExited(e -> boutonPasserExp.setStyle(styleRouge));
+
+                        boutonPasserExp.setOnAction(event -> {
+                            int index = getIndex();
+                            if (index < 0 || index >= getTableView().getItems().size()) {
+                                return;
+                            }
+
+                            AlerteLot data = getTableView().getItems().get(index);
+                            System.out.println("Passage en EXP du lot #" + data.getNumeroLot()
+                                    + " (idStock=" + data.getIdStock() + ") - Produit : " + data.getNomProduit());
+
+                            boolean misAJour = GestionProduit.passerLotEnExpire(data.getIdStock());
+                            if (misAJour) {
+                                Functions.Alerte_succes("Le lot n°" + data.getNumeroLot()
+                                        + " de « " + data.getNomProduit() + " » est passé à l'état EXP.");
+                                if (listeAlertes != null) {
+                                    listeAlertes.setAll(GestionProduit.recupererLotsProchesExpiration());
+                                } else {
+                                    tableau_alerte_exp.setItems(GestionProduit.recupererLotsProchesExpiration());
+                                }
+                            } else {
+                                Functions.Alerte_erreur(
+                                        "Impossible de passer le lot à l'état EXP (vérifiez la colonne 'etat' dans la table stocks).");
+                            }
+
+                            initialize();
+                        });
+                    }
+
+                    @Override
+                    public void updateItem(Void item, boolean empty) {
+                        super.updateItem(item, empty);
+                        if (empty || getIndex() < 0 || getIndex() >= getTableView().getItems().size()) {
+                            setGraphic(null);
+                        } else {
+                            HBox box = new HBox(6, boutonPasserExp);
+                            box.setAlignment(Pos.CENTER);
+                            setGraphic(box);
+                        }
+                    }
+                };
+                return cell;
+            }
+        };
+
+        colonne_actions_exp.setCellFactory(cellFactory);
+    }
 }

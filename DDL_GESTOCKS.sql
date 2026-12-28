@@ -1,3 +1,4 @@
+-- Active: 1770292586008@@127.0.0.1@3306@gestocks
 use gestocks;
 // DESTION UTILISATEUR CREATE TABLE `utilisateurs` (
   `id_utilisateur` INT NOT NULL AUTO_INCREMENT,
@@ -176,7 +177,6 @@ PAYEE
 
 CREATE TABLE vente (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    id_session BIGINT DEFAULT NULL,
     type_encaissement VARCHAR(255),
     date_vente DATETIME DEFAULT CURRENT_TIMESTAMP,
     montant_total DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
@@ -201,48 +201,36 @@ CREATE TABLE commande (
   FOREIGN KEY (id_produit) REFERENCES produit(id_produit),
   FOREIGN KEY (id_stock_prov) REFERENCES stocks(id)
 );
-CREATE TABLE session_vente (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    date_vente DATETIME DEFAULT CURRENT_TIMESTAMP,
-    description_session VARCHAR(255),
-    etat ENUM('UNUSED', 'IN_PROGRESS', 'CLOSED') NOT NULL DEFAULT 'UNUSED',
-    user_start INT DEFAULT NULL,
-    user_stop INT DEFAULT NULL,
-    CONSTRAINT fk_session_user_start FOREIGN KEY (user_start) 
-        REFERENCES utilisateurs(id_utilisateur) ON DELETE SET NULL,
-    CONSTRAINT fk_session_user_stop FOREIGN KEY (user_stop) 
-        REFERENCES utilisateurs(id_utilisateur) ON DELETE SET NULL
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
--- 3. Activation du planificateur d'événements MySQL
-SET GLOBAL event_scheduler = ON;
-
--- 4. Création de l'événement quotidien pour les 3 sessions
-DELIMITER //
-
-CREATE EVENT IF NOT EXISTS evt_generer_sessions_quotidiennes
-ON SCHEDULE EVERY 1 DAY
-STARTS TIMESTAMP(CURRENT_DATE + INTERVAL 1 DAY)
-DO
-BEGIN
-    -- Tranche 1 : 08H - 14H
-    INSERT INTO session_vente (date_vente, description_session, etat)
-    VALUES (NOW(), CONCAT('Session Vente || Date : ', DATE_FORMAT(NOW(), '%d/%m/%Y'), ' || Horaire : 08H - 14H'), 'UNUSED');
-
-    -- Tranche 2 : 14H - 20H
-    INSERT INTO session_vente (date_vente, description_session, etat)
-    VALUES (NOW(), CONCAT('Session Vente || Date : ', DATE_FORMAT(NOW(), '%d/%m/%Y'), ' || Horaire : 14H - 20H'), 'UNUSED');
-
-    -- Tranche 3 : 20H - 08H
-    INSERT INTO session_vente (date_vente, description_session, etat)
-    VALUES (NOW(), CONCAT('Session Vente || Date : ', DATE_FORMAT(NOW(), '%d/%m/%Y'), ' || Horaire : 20H - 08H'), 'UNUSED');
-END //
-
-DELIMITER ;
+CREATE TABLE `historique_mouvement_stock` (
+  `id_mouvement` bigint NOT NULL AUTO_INCREMENT,
+  `id_produit` bigint NOT NULL,
+  `id_stock` bigint DEFAULT NULL, -- Référence optionnelle vers la table stocks (lot)
+  `id_session` bigint DEFAULT NULL, -- Référence vers session_vente (si lié à une vente)
+  `type_mouvement` ENUM('ENTREE', 'SORTIE') NOT NULL, -- ENTREE (appro) ou SORTIE (vente)
+  `quantite` int NOT NULL, -- Quantité entrée ou sortie
+  `stock_avant` int NOT NULL, -- Quantité en stock avant le mouvement
+  `stock_apres` int NOT NULL, -- Quantité en stock après le mouvement
+  `motif` varchar(255) DEFAULT NULL, -- Ex: "Vente ticket #12", "Approvisionnement lot X"
+  `date_mouvement` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_mouvement`),
+  KEY `idx_mouvement_produit_date` (`id_produit`, `date_mouvement`),
+  KEY `fk_mvt_session` (`id_session`),
+  KEY `fk_mvt_stock` (`id_stock`),
+  CONSTRAINT `fk_mvt_produit` FOREIGN KEY (`id_produit`) REFERENCES `produit` (`id_produit`) ON DELETE CASCADE,
+  CONSTRAINT `fk_mvt_session` FOREIGN KEY (`id_session`) REFERENCES `session_vente` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_mvt_stock` FOREIGN KEY (`id_stock`) REFERENCES `stocks` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
-INSERT INTO session_vente (date_vente, description_session, etat)
-VALUES 
-(CURDATE(), CONCAT('Session Vente || Date : ', DATE_FORMAT(CURDATE(), '%d/%m/%Y'), ' || Horaire : 08H - 14H'), 'UNUSED'),
-(CURDATE(), CONCAT('Session Vente || Date : ', DATE_FORMAT(CURDATE(), '%d/%m/%Y'), ' || Horaire : 14H - 20H'), 'UNUSED'),
-(CURDATE(), CONCAT('Session Vente || Date : ', DATE_FORMAT(CURDATE(), '%d/%m/%Y'), ' || Horaire : 20H - 08H'), 'UNUSED');
+CREATE TABLE IF NOT EXISTS `dci` (
+  `id_dci` BIGINT NOT NULL AUTO_INCREMENT,
+  `libelle_dci` VARCHAR(255) NOT NULL,
+  `code_atc` VARCHAR(20) DEFAULT NULL,
+  `description` VARCHAR(255) DEFAULT NULL,
+  `actif` TINYINT(1) NOT NULL DEFAULT 1,
+  `date_creation` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_dci`),
+  UNIQUE KEY `uk_libelle_dci` (`libelle_dci`),
+  KEY `idx_code_atc` (`code_atc`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

@@ -1,0 +1,27 @@
+exemple de ticket
+
+PHARMACIE WEND ZINKRE
+09 BP 1126 OUAGADOUGOU 09
+TEL : 25 46 54 24 / 78 04 87 70
+Reçu n° xxxx                 date(jj/mm/aaaa) heure(hh:mm)
+Caissier(e) : identifiant caissie(e) - Vendeur(se) : identifiant vendeur
+
+------------------------------------------------------------------------
+Nom produit 1
+    prix_unitaire x quantité                prix_total
+------------------------------------------------------------------------
+Nom produit 2
+    prix_unitaire x quantité                prix_total
+------------------------------------------------------------------------
+Nom produit 2
+    prix_unitaire x quantité                prix_total
+------------------------------------------------------------------------
+Nom produit 3
+    prix_unitaire x quantité                prix_total
+------------------------------------------------------------------------
+Cash : prix_de_la_commande                   TTC : prix_de_la_commande
+Versé: somme_verser_par_client
+Rendu: somme_rendu_au_client
+mode de paiement (ESPECE, MOBILE Money, Virement)
+------------------------------------------------------------------------
+MERCI POUR LA CONFIANCE & NOS SOUHAITS DE BONNE SANTE

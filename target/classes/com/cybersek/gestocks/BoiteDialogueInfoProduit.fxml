@@ -28,12 +28,13 @@
       <TableView fx:id="tableau_info_produit" layoutX="24.0" layoutY="143.0" prefHeight="300.0" prefWidth="950.0" stylesheets="@css/style.css">
         <columns>
           <TableColumn fx:id="coonne_date_appro" prefWidth="115.0" text="Date Appro" />
-          <TableColumn fx:id="colonne_quantite_appro" prefWidth="140.0" text="Quantité Recep" />
-            <TableColumn fx:id="colonne_unite_appro" prefWidth="100.0" text="Unité" />
+          <TableColumn fx:id="colonne_quantite_appro" prefWidth="140.0" text="Quantité Entrée" />
+            <TableColumn fx:id="colonne_unite_appro" maxWidth="70.0" prefWidth="70.0" text="Unité" />
             <TableColumn fx:id="colonne_date_peremption" prefWidth="140.0" text="Date Péremption" />
-            <TableColumn fx:id="colonne_prix_unitaire_achat" prefWidth="170.0" text="Prix Unitaire Achat (CFA)" />
-            <TableColumn fx:id="colonne_quantite_restante" prefWidth="150.0" text="Quantité Restante" />
-            <TableColumn fx:id="colonne_prix_unitaire_vente" prefWidth="170.0" text="Prix Vente Unitaire (CFA)" />
+            <TableColumn fx:id="colonne_etat_appro" maxWidth="70.0" prefWidth="70.0" text="Etat" />
+            <TableColumn fx:id="colonne_prix_unitaire_achat" prefWidth="170.0" text="Prix Cession (CFA)" />
+            <TableColumn fx:id="colonne_quantite_restante" prefWidth="150.0" text="Quantité en Stock" />
+            <TableColumn fx:id="colonne_prix_unitaire_vente" maxWidth="120.0" prefWidth="120.0" text="Prix Public (CFA)" />
         </columns>
          <columnResizePolicy>
             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

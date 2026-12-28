@@ -13,7 +13,7 @@
 
 <TabPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="670.0" prefWidth="1300.0" stylesheets="@css/tabpane.css" tabClosingPolicy="UNAVAILABLE" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cybersek.gestocks.FenetreGestionProduitControleur">
   <tabs>
-      <Tab onSelectionChanged="#initialize_liste_produit" text="Produits">
+      <Tab onSelectionChanged="#initialize_liste_produit" text="Commande Produits">
          <content>
             <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
                <children>
@@ -30,20 +30,20 @@
                   <Button fx:id="bouton_ajouter_produit" focusTraversable="false" mnemonicParsing="false" onAction="#OuvrirFenetreAjouterProduit" prefHeight="40.0" prefWidth="147.0" styleClass="consulter-button" stylesheets="@css/style.css" text="Ajouter un produit" AnchorPane.bottomAnchor="25.0" AnchorPane.rightAnchor="20.0" />
                   <Label alignment="CENTER" prefHeight="45.0" prefWidth="1295.0" text="Produits" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                      <font>
-                        <Font name="Segoe UI Bold" size="30.0" />
+                        <Font name="Segoe UI Bold" size="40.0" />
                      </font>
                   </Label>
                   <Pane layoutX="100.0" layoutY="80.0" prefHeight="65.0" prefWidth="1255.0" style="-fx-background-color: #D8DCDE; -fx-background-radius: 10;" AnchorPane.leftAnchor="100.0" AnchorPane.rightAnchor="100.0" AnchorPane.topAnchor="80.0">
                      <children>
-                        <Label layoutX="6.0" prefHeight="66.0" prefWidth="111.0" text="Filtre --&gt;">
+                        <Label layoutX="6.0" prefHeight="66.0" prefWidth="204.0" text="Recherche --&gt;">
                            <font>
                               <Font name="System Bold" size="25.0" />
                            </font>
                         </Label>
-                        <TextField fx:id="champ_nom_produit" layoutX="162.0" layoutY="29.0" prefHeight="28.0" prefWidth="250.0" stylesheets="@css/style.css" />
-                        <Label layoutX="163.0" layoutY="11.0" prefHeight="17.0" prefWidth="250.0" text="Nom du produit">
+                        <TextField fx:id="champ_nom_produit" layoutX="256.0" layoutY="29.0" prefHeight="28.0" prefWidth="250.0" stylesheets="@css/style.css" />
+                        <Label layoutX="257.0" layoutY="11.0" prefHeight="17.0" prefWidth="250.0" text="Nom du produit">
                            <font>
-                              <Font name="System Bold Italic" size="12.0" />
+                              <Font name="System Bold Italic" size="14.0" />
                            </font></Label>
                      </children>
                   </Pane>
@@ -70,7 +70,7 @@
                   <Button layoutX="1106.0" layoutY="582.3333333333334" mnemonicParsing="false" onAction="#ImpressionInventaire" prefHeight="40.0" prefWidth="169.0" styleClass="pdf-button" stylesheets="@css/button_bilan.css" text="Imprimmer Inventaire " AnchorPane.bottomAnchor="9.666666666666629" AnchorPane.rightAnchor="20.0" />
                   <Label alignment="CENTER" text="Inventaire des Produits" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="4.0">
                      <font>
-                        <Font name="System Bold" size="30.0" />
+                        <Font name="System Bold" size="40.0" />
                      </font>
                   </Label>
                   <Pane layoutX="21.0" layoutY="81.0" prefHeight="65.0" prefWidth="1255.0" style="-fx-background-color: #D8DCDE; -fx-background-radius: 10;" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="80.0">
@@ -83,13 +83,39 @@
                         <TextField fx:id="champ_nom_produit_inventaire" layoutX="162.0" layoutY="29.0" prefHeight="28.0" prefWidth="250.0" stylesheets="@css/style.css" />
                         <Label layoutX="163.0" layoutY="11.0" prefHeight="17.0" prefWidth="250.0" text="Nom du produit">
                            <font>
-                              <Font name="System Bold Italic" size="12.0" />
+                              <Font name="System Bold Italic" size="14.0" />
                            </font>
                         </Label>
                      </children>
                   </Pane>
                </children></AnchorPane>
          </content>
+      </Tab>
+      <Tab text="Gestion Périmé">
+        <content>
+          <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
+               <children>
+                  <TableView fx:id="tableau_alerte_exp" layoutX="20.0" layoutY="91.0" prefHeight="509.0" prefWidth="1255.0" stylesheets="@css/style.css" AnchorPane.bottomAnchor="50.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="90.0">
+                    <columns>
+                      <TableColumn fx:id="colonne_nom_produit_exp" maxWidth="200.0" prefWidth="200.0" text="Nom Produit" />
+                      <TableColumn fx:id="colonne_numero_lot_exp" maxWidth="100.0" prefWidth="100.0" text="N° Lot" />
+                        <TableColumn fx:id="colonne_date_appro_exp" maxWidth="100.0" prefWidth="100.0" text="Date Appro" />
+                        <TableColumn fx:id="colonne_date_exp" maxWidth="100.0" prefWidth="100.0" text="Date EXP" />
+                        <TableColumn fx:id="colonne_jours_restant_exp" maxWidth="100.0" prefWidth="100.0" text="Jours Restant" />
+                        <TableColumn fx:id="colonne_actions_exp" prefWidth="200.0" text="Actions" />
+                    </columns>
+                     <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                     </columnResizePolicy>
+                  </TableView>
+                  <Label alignment="CENTER" layoutX="105.0" layoutY="57.0" text="Gestion Expiration Produit  (Alertes)" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="5.0">
+                     <font>
+                        <Font name="Segoe UI Bold" size="40.0" />
+                     </font>
+                  </Label>
+               </children>
+            </AnchorPane>
+        </content>
       </Tab>
   </tabs>
 </TabPane>

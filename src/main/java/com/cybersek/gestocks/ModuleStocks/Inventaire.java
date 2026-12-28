@@ -10,7 +10,6 @@ import java.sql.Statement;
 import java.time.LocalDate;
 
 import com.cybersek.gestocks.App;
-import com.cybersek.gestocks.StructureDonnee.CommandeDetails;
 import com.cybersek.gestocks.StructureDonnee.InventaireStocks;
 
 import javafx.collections.FXCollections;
@@ -21,12 +20,16 @@ public class Inventaire {
     public static ObservableList<InventaireStocks> listerInventaire() {
         ObservableList<InventaireStocks> liste = FXCollections.observableArrayList();
         String query = "SELECT p.id_produit, p.libelle_produit, p.unite, " +
-                "COALESCE(SUM(s.quantite_restante), 0) AS stock_total, " +
-                "ROUND(COALESCE(AVG(s.prix_vente_unitaire), 0) * COALESCE(SUM(s.quantite_restante), 0), 2) AS valeur_stock, "
+                "COALESCE(SUM(CASE WHEN s.quantite_restante > 0 THEN s.quantite_restante ELSE 0 END), 0) AS stock_total, "
+                +
+                "ROUND(COALESCE(AVG(CASE WHEN s.quantite_restante > 0 THEN s.prix_vente_unitaire END), 0) * " +
+                "COALESCE(SUM(CASE WHEN s.quantite_restante > 0 THEN s.quantite_restante ELSE 0 END), 0), 2) AS valeur_stock, "
                 +
                 "MAX(s.date_appro) AS dernier_maj " +
                 "FROM produit p " +
-                "LEFT JOIN stocks s ON p.id_produit = s.id_produit AND s.date_peremp >= CURDATE() " +
+                "LEFT JOIN stocks s ON p.id_produit = s.id_produit " +
+                "AND s.date_peremp >= CURDATE() " +
+                "AND s.etat <> 'EXP' " +
                 "GROUP BY p.id_produit, p.libelle_produit, p.unite";
 
         try (Connection conn = DriverManager.getConnection(App.url, App.utilisateur, App.motDePasse);
@@ -60,7 +63,5 @@ public class Inventaire {
 
         return liste;
     }
-
-    
 
 }

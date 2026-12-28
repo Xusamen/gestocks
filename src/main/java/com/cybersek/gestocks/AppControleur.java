@@ -60,18 +60,19 @@ public class AppControleur {
         String ipAdresse = ObtenirAdresseIP();
         String username = poste_textfield.getText();
         String password = password_texfield.getText();
+
         poste_textfield.clear();
         password_texfield.clear();
-        NomUser.setUserIdentifiant(username);
+
         boolean statut = VerificationUser.Verification_Identifiant_Connexion(username, password);
         if (statut) {
+            NomUser.setUserIdentifiant(username);
             VerificationUser.EnregistrerConnexionSucces(NomUser.getIdUtilisateur(), username, ipAdresse);
             FenetrePrincipaleContenu("FenetrePrincipale.fxml");
         } else {
             VerificationUser.EnregistrerConnexionEchec(username, ipAdresse);
-            Functions.Alerte_erreur("Identifiant Erroné");
+            Functions.Alerte_erreur("Identifiant ou mot de passe erroné, ou compte inactif / verrouillé.");
         }
-
     }
 
 }

@@ -5,7 +5,9 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.LocalDateTime;
 
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -23,7 +25,8 @@ public class VerificationUser {
     }
 
     public static boolean Verification_Identifiant_Connexion(String userIdentifiant, String motDePasse) {
-        String requete = "SELECT id_utilisateur, nom, prenom, fonction, mot_de_passe FROM utilisateurs WHERE identifiant = ?";
+        String requete = "SELECT id_utilisateur, nom, prenom, fonction, mot_de_passe, actif, verrouille_jusqua "
+                + "FROM utilisateurs WHERE identifiant = ?";
 
         try (Connection connexion = DriverManager.getConnection(App.url, App.utilisateur, App.motDePasse);
                 PreparedStatement statement = connexion.prepareStatement(requete)) {
@@ -32,15 +35,31 @@ public class VerificationUser {
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
-                    String hashStocke = resultSet.getString("mot_de_passe");
+                    boolean actif = resultSet.getBoolean("actif");
+                    Timestamp verrouilleJusqua = resultSet.getTimestamp("verrouille_jusqua");
+                    LocalDateTime maintenant = LocalDateTime.now();
 
+                    // 1. Compte désactivé
+                    if (!actif) {
+                        System.err.println("Connexion refusée : le compte '" + userIdentifiant + "' est inactif.");
+                        return false;
+                    }
+
+                    // 2. Compte temporairement verrouillé
+                    if (verrouilleJusqua != null && verrouilleJusqua.toLocalDateTime().isAfter(maintenant)) {
+                        System.err.println("Connexion refusée : le compte '" + userIdentifiant
+                                + "' est verrouillé jusqu'au " + verrouilleJusqua.toLocalDateTime() + ".");
+                        return false;
+                    }
+
+                    // 3. Vérification du mot de passe (hash BCrypt)
+                    String hashStocke = resultSet.getString("mot_de_passe");
                     if (Check_MotDePasse(motDePasse, hashStocke)) {
                         NomUser.setUserInfo(
                                 resultSet.getInt("id_utilisateur"),
                                 resultSet.getString("nom"),
                                 resultSet.getString("prenom"),
-                                resultSet.getString("fonction")
-                        );
+                                resultSet.getString("fonction"));
                         return true;
                     }
                 }

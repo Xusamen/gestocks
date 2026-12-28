@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cybersek.gestocks.BoiteDialogueBilanMensuelControleur">
+   <children>
+      <TableView fx:id="tableau_bilan_mensuel" layoutX="20.0" layoutY="59.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="300.0" prefWidth="960.0" stylesheets="@css/style.css">
+         <columns>
+            <TableColumn fx:id="colonne_nom_produit_mensuel" maxWidth="500.0" prefWidth="300.0" text="Nom Produit" />
+            <TableColumn fx:id="colonne_total_vendu_mensuel" maxWidth="150.0" prefWidth="150.0" text="Quantité Vendu" />
+            <TableColumn fx:id="colonne_prix_unitaire_mensuel" maxWidth="150.0" prefWidth="150.0" text="Prix Unitaire CFA" />
+            <TableColumn fx:id="colonne_prix_total_mensuel" maxWidth="150.0" prefWidth="150.0" text="Prix Total CFA" />
+         </columns>
+         <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+         </columnResizePolicy>
+      </TableView>
+      <Label alignment="CENTER" prefHeight="45.0" prefWidth="1000.0" text="Sortie Mensuelle">
+         <font>
+            <Font size="30.0" />
+         </font>
+      </Label>
+      <Label alignment="CENTER" layoutY="359.0" prefHeight="36.0" prefWidth="1000.0" text="Chiffre d'affaire Mensuelle">
+         <font>
+            <Font name="System Bold Italic" size="25.0" />
+         </font>
+      </Label>
+      <Button layoutX="885.0" layoutY="454.0" mnemonicParsing="false" onAction="#ImprimmerBilanMensuel" prefHeight="35.0" prefWidth="105.0" styleClass="pdf-button" stylesheets="@css/button_bilan.css" text="Bilan Mensuel" />
+      <StackPane layoutX="-6.0" layoutY="395.0" prefHeight="40.0" prefWidth="1000.0">
+         <children>
+            <Text fx:id="label_chiffre_affaire" fill="#ff9800" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" textAlignment="CENTER" wrappingWidth="528.3757631182671">
+               <font>
+                  <Font name="System Bold" size="25.0" />
+               </font>
+            </Text>
+         </children>
+      </StackPane>
+      <Button layoutX="742.0" layoutY="454.0" mnemonicParsing="false" onAction="#Fermer_Fenetre" prefHeight="35.0" styleClass="rouge-button" stylesheets="@css/button_bilan.css" text="Fermer Fenetre" />
+   </children>
+</Pane>

@@ -36,7 +36,6 @@ public class BoiteDialogueApprovisionnementProduitControleur {
     // Variable pour stocker l'ID du produit concerné par l'approvisionnement
     private Long idProduitActuel;
 
-
     @FXML
     void AjouterApprovisionnement(ActionEvent event) {
         try {
@@ -98,10 +97,23 @@ public class BoiteDialogueApprovisionnementProduitControleur {
     }
 
     public void chargerDonnees(Long idProduit) {
-        this.idProduitActuel = idProduit; // Stockage de l'ID
+        this.idProduitActuel = idProduit;
         Produit produit = GestionProduit.rechercherProduitParId(idProduit);
         if (produit != null) {
             label_nom_produit.setText(produit.getLibelleProduit());
+        }
+
+        BigDecimal[] derniersPrix = GestionProduit.rechercherDerniersPrixStock(idProduit);
+        if (derniersPrix != null) {
+            if (derniersPrix[0] != null) {
+                champ_prix_achat_unitaire.setText(derniersPrix[0].toPlainString());
+            }
+            if (derniersPrix[1] != null) {
+                champ_prix_vente_unitaire.setText(derniersPrix[1].toPlainString());
+            }
+        } else {
+            champ_prix_achat_unitaire.clear();
+            champ_prix_vente_unitaire.clear();
         }
     }
 }

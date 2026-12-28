@@ -1,16 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ChoiceBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
@@ -25,74 +36,89 @@
                         <Font name="System Bold" size="30.0" />
                      </font>
                   </Label>
-                  <Label layoutX="20.0" layoutY="38.0" prefHeight="36.0" prefWidth="450.0" text="Choix Produits Pharmacien(e)" AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="40.0">
+                  <Label layoutX="20.0" layoutY="38.0" prefHeight="36.0" prefWidth="450.0" text="Listing Produits " AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="40.0">
                      <font>
                         <Font name="System Bold Italic" size="25.0" />
                      </font>
                   </Label>
-                  <TableView fx:id="tableau_produit" layoutY="149.0" prefHeight="175.0" prefWidth="1300.0" stylesheets="@css/style.css" AnchorPane.bottomAnchor="306.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="150.0">
-                     <columns>
-                        <TableColumn fx:id="colonne_nom_produit" maxWidth="500.0" prefWidth="500.0" text="Nom Produit" />
-                        <TableColumn fx:id="colonne_quantite_dispo" maxWidth="150.0" prefWidth="150.0" text="Quantité Disponible" />
-                        <TableColumn fx:id="colonne_unite" maxWidth="100.0" prefWidth="100.0" text="Unité" />
-                        <TableColumn fx:id="colonne_actions" prefWidth="500.0" text="Actions" />
-                     </columns>
-                     <columnResizePolicy>
-                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-                     </columnResizePolicy>
-                  </TableView>
-                  <Pane layoutX="20.0" layoutY="80.0" prefHeight="65.0" prefWidth="1300.0" style="-fx-background-color: #D8DCDE; -fx-background-radius: 10;" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="80.0">
+                  <Pane layoutX="20.0" layoutY="80.0" prefHeight="65.0" prefWidth="1300.0" style="-fx-background-color: #D8DCDE; -fx-background-radius: 10;" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="80.0">
                      <children>
-                        <Label layoutX="6.0" prefHeight="66.0" prefWidth="111.0" text="Filtre --&gt;">
+                        <Label layoutX="6.0" prefHeight="66.0" prefWidth="214.0" text="Recherche --&gt;">
                            <font>
                               <Font name="System Bold" size="25.0" />
                            </font>
                         </Label>
-                        <TextField fx:id="champ_nom_produit" layoutX="163.0" layoutY="28.0" prefHeight="28.0" prefWidth="250.0" stylesheets="@css/style.css" />
-                        <Label layoutX="163.0" layoutY="11.0" prefHeight="17.0" prefWidth="250.0" text="Nom du produit">
+                        <TextField fx:id="champ_nom_produit" layoutX="220.0" layoutY="28.0" prefHeight="28.0" prefWidth="250.0" stylesheets="@css/style.css" />
+                        <Label layoutX="220.0" layoutY="11.0" prefHeight="17.0" prefWidth="250.0" text="Nom du produit">
                            <font>
                               <Font name="System Bold Italic" size="12.0" />
                            </font>
                         </Label>
                      </children>
                   </Pane>
-                  <Pane layoutX="700.0" layoutY="364.0" prefHeight="290.0" prefWidth="550.0" style="-fx-background-color: #F9BECA; -fx-background-radius: 10;" AnchorPane.bottomAnchor="3.0" AnchorPane.rightAnchor="20.0">
+                  <GridPane layoutX="380.0" layoutY="160.0" prefHeight="267.0" prefWidth="1275.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="150.0">
+                    <columnConstraints>
+                      <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                      <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                    </columnConstraints>
+                    <rowConstraints>
+                      <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                    </rowConstraints>
                      <children>
-                        <Label alignment="CENTER" layoutY="8.0" prefHeight="30.0" prefWidth="550.0" text="Montant total dû">
-                           <font>
-                              <Font name="System Bold Italic" size="25.0" />
-                           </font>
-                        </Label>
-                        <Text fx:id="label_montant_total" layoutY="80.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" textAlignment="CENTER" wrappingWidth="545.5611267089844">
-                           <font>
-                              <Font size="20.0" />
-                           </font>
-                        </Text>
-                     </children>
-                  </Pane>
-                  <Pane layoutX="20.0" layoutY="338.33333333333337" prefHeight="290.0" prefWidth="690.0" style="-fx-background-color: #D8DCDE; -fx-background-radius: 10;" AnchorPane.bottomAnchor="3.0" AnchorPane.leftAnchor="20.0">
-                     <children>
-                        <TableView fx:id="tableau_commande" layoutX="1.0" layoutY="50.0" prefHeight="175.0" prefWidth="690.0" styleClass="table-view-2" stylesheets="@css/style.css">
+                        <TableView fx:id="tableau_produit" prefHeight="465.0" prefWidth="630.0" stylesheets="@css/style.css">
                            <columns>
-                              <TableColumn fx:id="colonnne_nom_commande" minWidth="0.0" prefWidth="300.0" text="Nom Produit" />
-                              <TableColumn fx:id="colonne_quantite_commande" maxWidth="75.0" prefWidth="75.0" text="Quantité" />
-                              <TableColumn fx:id="colonne_prix_unitaire_produit_commande" maxWidth="100.0" prefWidth="100.0" text="Prix Unitaire" />
-                              <TableColumn fx:id="colonne_prix_total_commande" maxWidth="100.0" prefWidth="100.0" text="Prix Total" />
-                              <TableColumn fx:id="colonne_action_commande" maxWidth="100.0" prefWidth="100.0" text="Actions" />
+                              <TableColumn fx:id="colonne_nom_produit" prefWidth="250.0" text="Nom Produit" />
+                              <TableColumn fx:id="colonne_quantite_dispo" maxWidth="70.0" prefWidth="70.0" text="Stock" />
+                              <TableColumn fx:id="colonne_unite" maxWidth="150.0" prefWidth="150.0" text="DCI" />
+                              <TableColumn fx:id="colonne_actions" maxWidth="200.0" minWidth="100.0" prefWidth="200.0" text="Actions" />
                            </columns>
                            <columnResizePolicy>
                               <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                            </columnResizePolicy>
                         </TableView>
-                        <Label alignment="CENTER" layoutX="1.0" prefHeight="36.0" prefWidth="620.0" text="Commande Client (à traiter)">
-                           <font>
-                              <Font name="System Bold Italic" size="25.0" />
-                           </font>
-                        </Label>
-                        <Button layoutX="471.0" layoutY="244.0" mnemonicParsing="false" onAction="#Valider_Commande_Client" prefHeight="35.0" prefWidth="207.0" styleClass="consulter-button" stylesheets="@css/button_bilan.css" text="Valider Commande Client" />
-                        <Button layoutX="329.0" layoutY="244.0" mnemonicParsing="false" onAction="#Annuler_Commande_CLient" prefHeight="35.0" prefWidth="130.0" styleClass="rouge-button" stylesheets="@css/button_bilan.css" text="Annuler Commande" />
+                        <AnchorPane prefHeight="200.0" prefWidth="200.0" style="-fx-background-color: #E7FEF7;" GridPane.columnIndex="1">
+                           <children>
+                              <Label alignment="CENTER" prefHeight="36.0" prefWidth="620.0" text="Panier Client" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+                                 <font>
+                                    <Font name="System Bold Italic" size="25.0" />
+                                 </font>
+                              </Label>
+                              <TableView fx:id="tableau_commande" layoutY="44.0" prefHeight="234.0" prefWidth="640.0" styleClass="table-view-2" stylesheets="@css/style.css" AnchorPane.bottomAnchor="185.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="40.0">
+                                 <columns>
+                                    <TableColumn fx:id="colonnne_nom_commande" minWidth="0.0" prefWidth="300.0" text="Nom Produit" />
+                                    <TableColumn fx:id="colonne_quantite_commande" maxWidth="60.0" prefWidth="60.0" text="Qté" />
+                                    <TableColumn fx:id="colonne_prix_unitaire_produit_commande" maxWidth="75.0" prefWidth="75.0" text="Prix Unit" />
+                                    <TableColumn fx:id="colonne_prix_total_commande" maxWidth="80.0" text="Prix Total" />
+                                    <TableColumn fx:id="colonne_action_commande" maxWidth="100.0" prefWidth="100.0" text="Actions" />
+                                 </columns>
+                                 <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                 </columnResizePolicy>
+                              </TableView>
+                              <Button layoutX="432.0" layoutY="296.0" mnemonicParsing="false" onAction="#Valider_Commande_Client" prefHeight="35.0" prefWidth="207.0" styleClass="consulter-button" stylesheets="@css/button_bilan.css" text="Valider Commande Client" AnchorPane.bottomAnchor="130.0" AnchorPane.rightAnchor="0.0" />
+                              <Button layoutX="285.0" layoutY="296.0" mnemonicParsing="false" onAction="#Annuler_Commande_CLient" prefHeight="35.0" prefWidth="130.0" styleClass="rouge-button" stylesheets="@css/button_bilan.css" text="Annuler Commande" AnchorPane.bottomAnchor="130.0" AnchorPane.rightAnchor="220.0" />
+                              <StackPane layoutX="5.0" layoutY="378.0" prefHeight="35.0" prefWidth="630.0" AnchorPane.bottomAnchor="35.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="0.0">
+                                 <children>
+                                    <Label alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="36.0" prefWidth="630.0" text="Montant total">
+                                       <font>
+                                          <Font name="System Bold Italic" size="25.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </StackPane>
+                              <StackPane layoutY="443.0" prefHeight="30.0" prefWidth="631.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="0.0">
+                                 <children>
+                                    <Text fx:id="label_montant_total" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" textAlignment="CENTER" wrappingWidth="630.8943786621094">
+                                       <font>
+                                          <Font size="20.0" />
+                                       </font>
+                                    </Text>
+                                 </children>
+                              </StackPane>
+                           </children>
+                        </AnchorPane>
                      </children>
-                  </Pane>
+                  </GridPane>
                </children></AnchorPane>
       </content>
     </Tab>
@@ -106,8 +132,8 @@
                         <TableColumn fx:id="colonne_date_encaissement" maxWidth="100.0" minWidth="100.0" prefWidth="100.0" text="Date" />
                         <TableColumn fx:id="colonne_heure_encaissement" maxWidth="75.0" minWidth="100.0" prefWidth="75.0" text="Heure" />
                         <TableColumn fx:id="colonne_commandeclient_encaissement" minWidth="300.0" prefWidth="300.0" text="Commande Client" />
-                        <TableColumn fx:id="colonne_montant_encaissement" maxWidth="150.0" prefWidth="150.0" text="Montant Total (CFA)" />
-                        <TableColumn fx:id="colonne_statut_encaissement" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" text="Statut Transaction" />
+                        <TableColumn fx:id="colonne_montant_encaissement" maxWidth="100.0" prefWidth="100.0" text="Montant Total" />
+                        <TableColumn fx:id="colonne_statut_encaissement" maxWidth="100.0" minWidth="100.0" prefWidth="100.0" text="Statut Transac" />
                         <TableColumn fx:id="colonne_action_encaissement" maxWidth="350.0" minWidth="350.0" prefWidth="350.0" text="Actions" />
                      </columns>
                      <columnResizePolicy>
@@ -119,16 +145,7 @@
                         <Font name="System Bold" size="30.0" />
                      </font>
                   </Label>
-                  <Pane layoutX="20.0" layoutY="80.0" prefHeight="65.0" prefWidth="1255.0" style="-fx-background-color: #D8DCDE; -fx-background-radius: 10;" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="80.0">
-                     <children>
-                        <Text fx:id="label_session_vente" layoutX="24.0" layoutY="42.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Text">
-                           <font>
-                              <Font name="System Bold Italic" size="25.0" />
-                           </font>
-                        </Text>
-                        <Button fx:id="bouton_session_vente" layoutX="1077.0" layoutY="19.0" mnemonicParsing="false" onAction="#GestionSession" text="Button" />
-                     </children>
-                  </Pane>
+                  <Pane layoutX="21.0" layoutY="76.0" prefHeight="65.0" prefWidth="1255.0" style="-fx-background-color: #D8DCDE; -fx-background-radius: 10;" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="80.0" />
                </children></AnchorPane>
         </content>
       </Tab>
@@ -219,23 +236,165 @@
                            <content>
                               <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
                                  <children>
-                                    <TableView fx:id="tableau_bilan_annuel" layoutX="25.0" layoutY="135.0" prefHeight="300.0" prefWidth="1251.0" stylesheets="@css/style.css" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="150.0">
-                                       <columns>
-                                          <TableColumn fx:id="colonne_annee_bilan_annuel" maxWidth="200.0" prefWidth="200.0" text="Année" />
-                                          <TableColumn fx:id="colonne_ca_bilan_annuel" maxWidth="200.0" prefWidth="200.0" text="Chiffre D'affaire CFA" />
-                                          <TableColumn fx:id="colonne_actions_bilan_annuel" prefWidth="200.0" text="Actions" />
-                                       </columns>
-                                       <columnResizePolicy>
-                                          <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-                                       </columnResizePolicy>
-                                    </TableView>
-                                    <Label alignment="CENTER" layoutY="3.666666666666667" text="Sortie Annuelle" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-                                       <font>
-                                          <Font size="30.0" />
-                                       </font>
-                                    </Label>
-                                    <StackPane layoutY="433.0" prefHeight="80.0" prefWidth="1291.0" AnchorPane.bottomAnchor="80.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
-                                    <Pane layoutX="16.0" layoutY="79.0" prefHeight="65.0" prefWidth="1255.0" style="-fx-background-color: #D8DCDE; -fx-background-radius: 10;" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="80.0" />
+                                    <BorderPane prefHeight="720.0" prefWidth="1080.0" style="-fx-background-color: #F4F7FA;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                                       <top>
+                                          <VBox spacing="10" style="-fx-background-color: white; -fx-border-color: #E2E8F0; -fx-border-width: 0 0 1 0;">
+                                             <padding>
+                                                <Insets bottom="14" left="20" right="20" top="14" />
+                                             </padding>
+                                             <children>
+                                                <HBox alignment="CENTER_LEFT" spacing="12">
+                                                   <children>
+                                                      <Text style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-fill: #1E293B;" text="BILAN ANNUEL" />
+                                                      <Region HBox.hgrow="ALWAYS" />
+                                                      <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Année :" />
+                                                      <ChoiceBox fx:id="choice_annee" prefWidth="130" stylesheets="@css/choice_box.css" />
+                                                      <Button fx:id="btn_actualiser" onAction="#actualiserBilan" style="-fx-background-color: #2D7DD2; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;" text="Actualiser" />
+                                                      <Button fx:id="btn_imprimer_pdf" onAction="#imprimerPdfSelection" style="-fx-background-color: #16A34A; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;" text="Imprimer PDF" />
+                                                   </children>
+                                                </HBox>
+                                             </children>
+                                          </VBox>
+                                       </top>
+                                       <left>
+                                          <VBox prefWidth="260" spacing="12" style="-fx-background-color: white; -fx-border-color: #E2E8F0; -fx-border-width: 0 1 0 0;">
+                                             <padding>
+                                                <Insets bottom="16" left="16" right="16" top="16" />
+                                             </padding>
+                                             <children>
+                                                <Label style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #0F172A;" text="Sections à inclure dans le PDF" />
+                                                <Label style="-fx-font-size: 12px; -fx-text-fill: #64748B;" text="Coche les blocs souhaités avant impression :" wrapText="true" />
+                                                <Separator />
+                                                <CheckBox fx:id="chk_synthese" selected="true" text="Synthèse financière (KPI)" />
+                                                <CheckBox fx:id="chk_encaissements" selected="true" text="Encaissements (modes)" />
+                                                <CheckBox fx:id="chk_evolution_mensuelle" selected="true" text="Évolution mensuelle (12 mois)" />
+                                                <CheckBox fx:id="chk_performance_vendeurs" selected="true" text="Performance vendeurs" />
+                                                <CheckBox fx:id="chk_etat_stocks" selected="true" text="État &amp; valorisation stocks" />
+                                                <HBox spacing="8">
+                                                   <children>
+                                                      <Button maxWidth="Infinity" onAction="#toutCocher" styleClass="consulter-button" stylesheets="@css/button_bilan.css" text="Tout cocher" HBox.hgrow="ALWAYS" />
+                                                      <Button maxWidth="Infinity" onAction="#toutDecocher" styleClass="rouge-button" stylesheets="@css/button_bilan.css" text="Aucun" HBox.hgrow="ALWAYS" />
+                                                   </children>
+                                                </HBox>
+                                             </children>
+                                          </VBox>
+                                       </left>
+                                       <center>
+                                          <ScrollPane fitToWidth="true" hbarPolicy="ALWAYS" style="-fx-background-color: transparent;" vbarPolicy="ALWAYS" BorderPane.alignment="CENTER">
+                                             <content>
+                                                <VBox spacing="18">
+                                                   <padding>
+                                                      <Insets bottom="24" left="20" right="20" top="18" />
+                                                   </padding>
+                                                   <children>
+                                                      <GridPane hgap="12" vgap="12">
+                                                         <columnConstraints>
+                                                            <ColumnConstraints percentWidth="25" />
+                                                            <ColumnConstraints percentWidth="25" />
+                                                            <ColumnConstraints percentWidth="25" />
+                                                            <ColumnConstraints percentWidth="25" />
+                                                         </columnConstraints>
+                                                         <children>
+                                                            <VBox spacing="4" style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 12;" GridPane.columnIndex="0">
+                                                               <children>
+                                                                  <Label style="-fx-text-fill: #64748B; -fx-font-size: 12px;" text="Tickets (PAYEE)" />
+                                                                  <Text fx:id="txt_nb_tickets" style="-fx-font-size: 18px; -fx-font-weight: bold;" text="0" />
+                                                               </children>
+                                                            </VBox>
+                                                            <VBox spacing="4" style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 12;" GridPane.columnIndex="1">
+                                                               <children>
+                                                                  <Label style="-fx-text-fill: #64748B; -fx-font-size: 12px;" text="CA Net" />
+                                                                  <Text fx:id="txt_ca_net" style="-fx-font-size: 18px; -fx-font-weight: bold;" text="0,00 FCFA" />
+                                                               </children>
+                                                            </VBox>
+                                                            <VBox spacing="4" style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 12;" GridPane.columnIndex="2">
+                                                               <children>
+                                                                  <Label style="-fx-text-fill: #64748B; -fx-font-size: 12px;" text="Marge brute estimée" />
+                                                                  <Text fx:id="txt_marge_brute" style="-fx-font-size: 18px; -fx-font-weight: bold;" text="0,00 FCFA" />
+                                                               </children>
+                                                            </VBox>
+                                                            <VBox spacing="4" style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 12;" GridPane.columnIndex="3">
+                                                               <children>
+                                                                  <Label style="-fx-text-fill: #64748B; -fx-font-size: 12px;" text="Panier moyen" />
+                                                                  <Text fx:id="txt_panier_moyen" style="-fx-font-size: 18px; -fx-font-weight: bold;" text="0,00 FCFA" />
+                                                               </children>
+                                                            </VBox>
+                                                         </children>
+                                                         <rowConstraints>
+                                                            <RowConstraints />
+                                                         </rowConstraints>
+                                                      </GridPane>
+                                                      <VBox spacing="6" style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 12;">
+                                                         <children>
+                                                            <Label style="-fx-font-weight: bold; -fx-font-size: 14px;" text="Encaissements" />
+                                                            <TableView fx:id="table_encaissements" focusTraversable="false" prefHeight="150" stylesheets="@css/style.css">
+                                                               <columns>
+                                                                  <TableColumn fx:id="col_enc_mode" prefWidth="240" text="Mode" />
+                                                                  <TableColumn fx:id="col_enc_nb" prefWidth="140" text="Nb Ventes" />
+                                                                  <TableColumn fx:id="col_enc_ca" prefWidth="200" text="CA Net (FCFA)" />
+                                                               </columns>
+                                                               <columnResizePolicy>
+                                                                  <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                                               </columnResizePolicy>
+                                                            </TableView>
+                                                         </children>
+                                                      </VBox>
+                                                      <VBox spacing="6" style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 12;">
+                                                         <children>
+                                                            <Label style="-fx-font-weight: bold; -fx-font-size: 14px;" text="Évolution mensuelle" />
+                                                            <TableView fx:id="table_mensuel" focusTraversable="false" prefHeight="210" stylesheets="@css/style.css">
+                                                               <columns>
+                                                                  <TableColumn fx:id="col_mois" prefWidth="120" text="Mois" />
+                                                                  <TableColumn fx:id="col_mois_tickets" prefWidth="110" text="Tickets" />
+                                                                  <TableColumn fx:id="col_mois_ca" prefWidth="160" text="CA Net" />
+                                                                  <TableColumn fx:id="col_mois_camv" prefWidth="160" text="CAMV" />
+                                                                  <TableColumn fx:id="col_mois_marge" prefWidth="160" text="Marge Brute" />
+                                                               </columns>
+                                                               <columnResizePolicy>
+                                                                  <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                                               </columnResizePolicy>
+                                                            </TableView>
+                                                         </children>
+                                                      </VBox>
+                                                      <VBox spacing="6" style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 12;">
+                                                         <children>
+                                                            <Label style="-fx-font-weight: bold; -fx-font-size: 14px;" text="Performance vendeurs" />
+                                                            <TableView fx:id="table_vendeurs" focusTraversable="false" prefHeight="180" stylesheets="@css/style.css">
+                                                               <columns>
+                                                                  <TableColumn fx:id="col_vend_identifiant" prefWidth="150" text="Identifiant" />
+                                                                  <TableColumn fx:id="col_vend_nom" prefWidth="220" text="Nom complet" />
+                                                                  <TableColumn fx:id="col_vend_tickets" prefWidth="110" text="Tickets" />
+                                                                  <TableColumn fx:id="col_vend_ca" prefWidth="170" text="CA Net" />
+                                                               </columns>
+                                                               <columnResizePolicy>
+                                                                  <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                                               </columnResizePolicy>
+                                                            </TableView>
+                                                         </children>
+                                                      </VBox>
+                                                      <VBox spacing="6" style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 12;">
+                                                         <children>
+                                                            <Label style="-fx-font-weight: bold; -fx-font-size: 14px;" text="État des stocks (OK / EXP)" />
+                                                            <TableView fx:id="table_stocks" prefHeight="150" stylesheets="@css/style.css">
+                                                               <columns>
+                                                                  <TableColumn fx:id="col_stock_etat" prefWidth="110" text="État" />
+                                                                  <TableColumn fx:id="col_stock_lots" prefWidth="110" text="Nb Lots" />
+                                                                  <TableColumn fx:id="col_stock_unites" prefWidth="120" text="Unités" />
+                                                                  <TableColumn fx:id="col_stock_achat" prefWidth="170" text="Valeur Achat" />
+                                                                  <TableColumn fx:id="col_stock_vente" prefWidth="170" text="Valeur Vente" />
+                                                               </columns>
+                                                               <columnResizePolicy>
+                                                                  <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                                               </columnResizePolicy>
+                                                            </TableView>
+                                                         </children>
+                                                      </VBox>
+                                                   </children>
+                                                </VBox>
+                                             </content>
+                                          </ScrollPane>
+                                       </center>
+                                    </BorderPane>
                                  </children>
                               </AnchorPane>
                            </content>

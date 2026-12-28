@@ -41,7 +41,7 @@
                                  <graphic>
                                     <ImageView fitHeight="157.0" fitWidth="152.0" pickOnBounds="true" preserveRatio="true">
                                        <image>
-                                          <Image url="@icone/test.png" />
+                                          <Image url="@icone/medicine.png" />
                                        </image>
                                     </ImageView>
                                  </graphic>
@@ -56,7 +56,7 @@
                                           <Insets left="65.0" top="40.0" />
                                        </VBox.margin>
                                     </Text>
-                                    <Text fontSmoothingType="LCD" strokeType="OUTSIDE" strokeWidth="0.0" text="Candidats" wrappingWidth="115.537109375">
+                                    <Text fontSmoothingType="LCD" strokeType="OUTSIDE" strokeWidth="0.0" text="Produits" wrappingWidth="115.537109375">
                                        <font>
                                           <Font size="25.0" />
                                        </font>
@@ -285,7 +285,7 @@
                            <children>
                               <HBox layoutX="8.0" layoutY="14.0" prefHeight="114.0" prefWidth="1058.0" style="-fx-background-color: FFFF; -fx-background-radius: 10;" AnchorPane.leftAnchor="8.0" AnchorPane.rightAnchor="7.0" AnchorPane.topAnchor="14.0" />
                               <VBox layoutX="-1.0" layoutY="128.0" prefHeight="309.0" prefWidth="256.0" style="-fx-background-color: #FFFFFF;" AnchorPane.bottomAnchor="66.0" AnchorPane.leftAnchor="0.0" AnchorPane.topAnchor="131.0" />
-                              <Button fx:id="boutonLogout" alignment="TOP_LEFT" focusTraversable="false" layoutY="477.0" mnemonicParsing="false" onAction="#Deconnexion" prefHeight="30.0" prefWidth="256.0" style="-fx-background-color: #FFFFFF;" text="               DECONNEXION" textFill="#e60a0a" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0">
+                              <Button fx:id="boutonLogout" alignment="TOP_LEFT" focusTraversable="false" layoutY="477.0" mnemonicParsing="false" onAction="#Deconnexion" prefHeight="30.0" prefWidth="256.0" styleClass="rouge-button" stylesheets="@css/button_bilan.css" text="               DECONNEXION" textFill="#e60a0a" AnchorPane.bottomAnchor="5.0" AnchorPane.leftAnchor="0.0">
                                  <graphic>
                                     <ImageView fitHeight="23.0" fitWidth="51.0" pickOnBounds="true" preserveRatio="true">
                                        <image>
@@ -297,7 +297,7 @@
                                     <Font name="System Bold" size="12.0" />
                                  </font></Button>
                               <ScrollPane fx:id="ConteneurListeValidationPermis" fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" layoutX="256.0" layoutY="131.0" prefHeight="375.0" prefWidth="1041.0" style="-fx-background-color: #FFFFFF;" vbarPolicy="NEVER" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="257.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="131.0" />
-                              <Button fx:id="bouton_ouvrir_fenetre_changemdp" layoutY="440.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#Ouvrir_fenetre_changer_mdp" prefHeight="29.0" prefWidth="256.0" text="Changer le mot de passe du compte" AnchorPane.bottomAnchor="37.0">
+                              <Button fx:id="bouton_ouvrir_fenetre_changemdp" layoutY="440.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#Ouvrir_fenetre_changer_mdp" prefHeight="29.0" prefWidth="256.0" styleClass="pdf-button" stylesheets="@css/button_bilan.css" text="Changer le mot de passe du compte" AnchorPane.bottomAnchor="50.0">
                                  <cursor>
                                     <Cursor fx:constant="HAND" />
                                  </cursor>
